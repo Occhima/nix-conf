@@ -29,6 +29,7 @@
           config.flake.nixvimModules.default
           # Explicit since nixpkgs.follows alters the default; silences the warning.
           { nixpkgs.source = inputs.nixpkgs; }
+          { version.enableNixpkgsReleaseCheck = false; }
         ];
       };
     };

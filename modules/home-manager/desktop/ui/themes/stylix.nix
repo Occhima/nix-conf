@@ -25,7 +25,7 @@
     config = {
       stylix = {
         enable = true;
-        enableReleaseChecks = true;
+        enableReleaseChecks = false;
         autoEnable = true;
         overlays.enable = false;
       };
