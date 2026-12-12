@@ -20,10 +20,6 @@
                 (file-in-directory-p filepath (expand-file-name project)))
               projectile-ignored-projects)))
 
-;; orderless-component-separator lives here; completion-category-overrides in after! eglot
-(after! orderless
-  (setq orderless-component-separator #'orderless-escapable-split-on-space))
-
 (use-package! jinx
   :defer t
   :bind (("M-$"   . jinx-correct)

@@ -41,7 +41,6 @@
 (use-package orderless
   :init
   (setq completion-styles '(orderless basic)
-        orderless-component-separator #'orderless-escapable-split-on-space
         completion-category-defaults nil
         completion-category-overrides
         '((file (styles basic partial-completion))
