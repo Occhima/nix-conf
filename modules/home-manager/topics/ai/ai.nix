@@ -1,6 +1,7 @@
 { config, ... }:
 let
   agentsMd = config.flake.lib.custom.aiAssets.agentsMd;
+  skills = builtins.mapAttrs (name: _: ./skills + "/${name}") (builtins.readDir ./skills);
 in
 {
   flake.lib.custom.aiAssets = {
@@ -88,7 +89,7 @@ in
 
         programs.claude-code = {
           agentsDir = ./agents;
-          skills = ./skills;
+          inherit skills;
           context = agentsMd;
           settings.hooks.PreToolUse = [
             {
@@ -103,13 +104,13 @@ in
         };
         programs.opencode = {
           agents = ./agents;
-          skills = ./skills;
+          inherit skills;
           context = agentsMd;
         };
         xdg.configFile."opencode/plugins/graphify.js".source = graphifyOpencodePlugin;
         programs.codex = {
           context = agentsMd;
-          skills = ./skills;
+          inherit skills;
         };
 
         programs.mcp = {
