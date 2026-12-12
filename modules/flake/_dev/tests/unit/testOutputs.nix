@@ -151,8 +151,7 @@ in
 
   "the island ships the icon font it renders with" = {
     expr = all (
-      home:
-      home.programs.quickshell.enable -> any (p: (p.pname or "") == "material-symbols") home.home.packages
+      home: home.programs.quickshell.enable -> any (p: (p.pname or "") == "lucide") home.home.packages
     ) homes;
     expected = true;
   };

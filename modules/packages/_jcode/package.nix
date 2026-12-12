@@ -1,48 +1,32 @@
 {
   lib,
-  rustPlatform,
-  fetchFromGitHub,
-  pkg-config,
-  oniguruma,
-  openssl,
+  stdenv,
+  fetchurl,
+  autoPatchelfHook,
 }:
-rustPlatform.buildRustPackage rec {
+stdenv.mkDerivation rec {
   pname = "jcode";
-  version = "0.31.2";
+  version = "1.6.1";
 
-  src = fetchFromGitHub {
-    owner = "1jehuang";
-    repo = "jcode";
-    rev = "v${version}";
-    hash = "sha256-Yt/SkBSdKQyd7hLkneAyF8yTjVMhEWP9JJEyXBmosVg=";
+  src = fetchurl {
+    url = "https://github.com/1jehuang/jcode/releases/download/v${version}/jcode-linux-x86_64.tar.gz";
+    hash = "sha256-5KDJ5XbTtq3RkUc5ag05xPZlf6DikppF7AxmQ+1Bxfg=";
   };
 
-  cargoHash = "sha256-d5y5oef2+VfjYGZnmPB/NZDpUQBkFLiSidA24D7OL9w=";
+  sourceRoot = ".";
 
-  nativeBuildInputs = [
-    pkg-config
-  ];
+  nativeBuildInputs = [ autoPatchelfHook ];
 
-  buildInputs = [
-    oniguruma
-    openssl
-  ];
-
-  cargoBuildFlags = [
-    "--bin"
-    "jcode"
-  ];
-
-  cargoTestFlags = [
-    "--bin"
-    "jcode"
-  ];
+  installPhase = ''
+    install -Dm755 jcode-linux-x86_64.bin $out/bin/jcode
+  '';
 
   meta = with lib; {
     description = "Fast TUI coding agent with multi-model and tool support";
     homepage = "https://github.com/1jehuang/jcode";
     license = licenses.mit;
-    platforms = platforms.linux;
+    platforms = [ "x86_64-linux" ];
     mainProgram = "jcode";
+    sourceProvenance = [ sourceTypes.binaryNativeCode ];
   };
 }

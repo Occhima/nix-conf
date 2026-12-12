@@ -9,11 +9,11 @@ Row {
 
     spacing: Data.Settings.spacingXs
 
-    property int itemCount: repeater.count
+    readonly property var items: SystemTray.items.values.filter(item => item.id !== "blueman")
+    readonly property int itemCount: items.length
 
     Repeater {
-        id: repeater
-        model: SystemTray.items
+        model: root.items
 
         Image {
             required property SystemTrayItem modelData

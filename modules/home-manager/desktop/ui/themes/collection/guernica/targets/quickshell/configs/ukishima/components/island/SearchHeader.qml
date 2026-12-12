@@ -32,7 +32,6 @@ Item {
             Layout.preferredHeight: Data.Settings.iconMd
             name: root.icon
             color: Data.Settings.warmAccent
-            strokeWidth: 2
         }
 
         TextInput {

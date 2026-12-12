@@ -12,6 +12,12 @@ A fully **dendritic** NixOS + Home Manager configuration built on
 [![NixOS](https://img.shields.io/badge/NixOS-flakes-blue?logo=NixOS&logoColor=white)](https://nixos.org)
 [![Home Manager](https://img.shields.io/badge/home--manager-integrated-blueviolet?logo=nixos&logoColor=white)](https://github.com/nix-community/home-manager)
 
+## Desktop
+
+![Guernica desktop](docs/screenshots/desktop.webp)
+
+![Island bar](docs/screenshots/bar.webp)
+
 ## The pattern in one paragraph
 
 Every `.nix` file under `modules/` is a **top-level flake-parts module**,

@@ -14,9 +14,9 @@ Rectangle {
 
     signal triggered()
 
-    implicitWidth: iconRow.implicitWidth + 10
-    implicitHeight: 30
-    radius: 6
+    implicitWidth: iconRow.implicitWidth + 8
+    implicitHeight: 28
+    radius: 8
     color: iconMouse.containsMouse ? Data.Settings.hoverBg : "transparent"
 
     Behavior on color { ColorAnimation { duration: Data.Settings.animFast } }
@@ -34,14 +34,8 @@ Rectangle {
             GlyphIcon {
                 anchors.fill: parent
                 name: root.glyph
-                color: root.selected
-                    ? root.accent
-                    : iconMouse.containsMouse
-                        ? Data.Settings.fgColor
-                        : Data.Settings.fgDim
-                strokeWidth: 2
-                filled: root.selected
-                opacity: root.enabled ? (root.selected ? 1 : 0.7) : 0.28
+                color: root.selected || iconMouse.containsMouse ? root.accent : Data.Settings.fgDim
+                opacity: root.enabled ? 1 : 0.28
             }
 
             Rectangle {
@@ -63,7 +57,7 @@ Rectangle {
             color: root.selected ? root.accent : Data.Settings.fgDim
             font.family: "monospace"
             font.pixelSize: Data.Settings.fontSm
-            font.weight: Font.DemiBold
+            font.weight: Font.Medium
         }
     }
 

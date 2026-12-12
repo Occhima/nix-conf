@@ -156,7 +156,7 @@ in
         brightnessctl
         cliphist
         qs-ai-voice
-        material-symbols
+        lucide
         wl-clipboard
       ];
 

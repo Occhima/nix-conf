@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Services.Mpris
 import Quickshell.Wayland
 
 import "root:/components/bar" as Bar
@@ -163,23 +164,8 @@ Scope {
                         : Data.Settings.islandDockRadius
                     clip: true
                     border.width: 1
-                    border.color: islandWindow.surfaceOpen
-                        ? Qt.alpha(Data.Settings.warmAccent, 0.28)
-                        : Data.Settings.glassEdge
-                    gradient: Gradient {
-                        GradientStop {
-                            position: 0
-                            color: islandWindow.surfaceOpen
-                                ? Data.Settings.surfaceTopOpen
-                                : Data.Settings.surfaceTop
-                        }
-                        GradientStop {
-                            position: 1
-                            color: islandWindow.surfaceOpen
-                                ? Data.Settings.surfaceBottomOpen
-                                : Data.Settings.surfaceBottom
-                        }
-                    }
+                    border.color: Data.Settings.edge
+                    color: islandWindow.surfaceOpen ? Data.Settings.surfaceOpen : Data.Settings.surface
 
                     Behavior on width {
                         NumberAnimation {
@@ -199,33 +185,13 @@ Scope {
                             easing.type: Easing.OutCubic
                         }
                     }
-                    Behavior on border.color {
+                    Behavior on color {
                         ColorAnimation { duration: Data.Settings.animShort }
                     }
 
                     HoverHandler {
                         id: dockHover
                         enabled: !islandWindow.surfaceOpen
-                    }
-
-                    Rectangle {
-                        anchors.top: parent.top
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.leftMargin: parent.radius
-                        anchors.rightMargin: parent.radius
-                        height: 1
-                        color: Data.Settings.glassSpecular
-                    }
-
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.leftMargin: parent.radius
-                        anchors.rightMargin: parent.radius
-                        height: 1
-                        color: Qt.rgba(0, 0, 0, 0.22)
                     }
 
                     Item {
@@ -241,7 +207,7 @@ Scope {
                             id: dockRow
 
                             anchors.centerIn: parent
-                            spacing: 11
+                            spacing: 12
 
                             IslandComponents.WorkspaceStrip {
                                 anchors.verticalCenter: parent.verticalCenter
@@ -267,15 +233,14 @@ Scope {
                                         color: Data.Settings.fgColor
                                         font.family: "monospace"
                                         font.pixelSize: Data.Settings.fontBase
-                                        font.weight: Font.DemiBold
+                                        font.weight: Font.Medium
                                     }
                                     Text {
                                         anchors.horizontalCenter: parent.horizontalCenter
-                                        text: Data.Time.barDate.toUpperCase()
+                                        text: Data.Time.barDate
                                         color: Data.Settings.fgDim
                                         font.family: "monospace"
                                         font.pixelSize: Data.Settings.fontXs
-                                        font.letterSpacing: 1.1
                                     }
                                 }
 
@@ -307,26 +272,85 @@ Scope {
                                 }
                             }
 
-                            Item {
-                                id: expandedSlot
+                            Row {
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: !islandWindow.dockExpanded
+                                spacing: 4
 
+                                IslandComponents.PillIcon {
+                                    visible: Services.Pipewire.muted
+                                    glyph: "volume_off"
+                                    selected: true
+                                    accent: Data.Settings.warningColor
+                                    onTriggered: Data.Runtime.togglePage("mixer")
+                                }
+
+                                IslandComponents.PillIcon {
+                                    visible: !Services.Networking.connected
+                                    glyph: "wifi_off"
+                                    selected: true
+                                    accent: Data.Settings.warningColor
+                                    onTriggered: Data.Runtime.togglePage("network")
+                                }
+
+                                IslandComponents.PillIcon {
+                                    visible: Services.UPower.hasBattery && !Services.UPower.charging && Services.UPower.percentage < 20
+                                    glyph: "battery"
+                                    text: Math.round(Services.UPower.percentage) + "%"
+                                    selected: true
+                                    accent: Data.Settings.warningColor
+                                    onTriggered: Data.Runtime.togglePage("system")
+                                }
+
+                                IslandComponents.PillIcon {
+                                    visible: Mpris.players.values.some(player => player.isPlaying)
+                                    glyph: "music"
+                                    selected: true
+                                    onTriggered: Data.Runtime.togglePage("media")
+                                }
+                            }
+
+                            Row {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: islandWindow.dockExpanded
-                                implicitWidth: expandedRow.implicitWidth
-                                implicitHeight: expandedRow.implicitHeight
+                                spacing: 12
+
+                                DockDivider {}
 
                                 Row {
-                                    id: expandedRow
-
-                                    anchors.centerIn: parent
-                                    spacing: 11
-
-                                    DockDivider {}
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 4
 
                                     IslandComponents.PillIcon {
                                         glyph: "search"
                                         onTriggered: Data.Runtime.togglePage("launcher")
                                     }
+
+                                    IslandComponents.PillIcon {
+                                        glyph: "clipboard"
+                                        onTriggered: Data.Runtime.togglePage("clipboard")
+                                    }
+
+                                    IslandComponents.PillIcon {
+                                        glyph: "ai"
+                                        selected: Services.Ai.busy || Services.Ai.voice !== "off"
+                                        onTriggered: Data.Runtime.togglePage("ai")
+                                    }
+
+                                    IslandComponents.PillIcon {
+                                        glyph: "image"
+                                        onTriggered: Quickshell.execDetached([
+                                            "xdg-open",
+                                            Quickshell.env("HOME") + "/Pictures"
+                                        ])
+                                    }
+                                }
+
+                                DockDivider {}
+
+                                Row {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 8
 
                                     IslandComponents.PillIcon {
                                         glyph: Services.Weather.glyph
@@ -338,6 +362,13 @@ Scope {
                                         anchors.verticalCenter: parent.verticalCenter
                                         visible: itemCount > 0
                                     }
+                                }
+
+                                DockDivider {}
+
+                                Row {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 4
 
                                     IslandComponents.PillIcon {
                                         glyph: Services.Networking.ethernetConnected ? "ethernet" : "wifi"
@@ -371,6 +402,13 @@ Scope {
                                         selected: Services.Pipewire.muted
                                         onTriggered: Data.Runtime.togglePage("mixer")
                                     }
+                                }
+
+                                DockDivider {}
+
+                                Row {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 4
 
                                     IslandComponents.PillIcon {
                                         glyph: "monitor"
@@ -380,25 +418,6 @@ Scope {
                                     IslandComponents.PillIcon {
                                         glyph: "music"
                                         onTriggered: Data.Runtime.togglePage("media")
-                                    }
-
-                                    IslandComponents.PillIcon {
-                                        glyph: "ai"
-                                        selected: Services.Ai.busy || Services.Ai.voice !== "off"
-                                        onTriggered: Data.Runtime.togglePage("ai")
-                                    }
-
-                                    IslandComponents.PillIcon {
-                                        glyph: "clipboard"
-                                        onTriggered: Data.Runtime.togglePage("clipboard")
-                                    }
-
-                                    IslandComponents.PillIcon {
-                                        glyph: "image"
-                                        onTriggered: Quickshell.execDetached([
-                                            "xdg-open",
-                                            Quickshell.env("HOME") + "/Pictures"
-                                        ])
                                     }
 
                                     IslandComponents.PillIcon {
@@ -439,7 +458,6 @@ Scope {
                                 Layout.preferredHeight: Data.Settings.iconMd
                                 name: islandWindow.page.glyph
                                 color: Data.Settings.warmAccent
-                                strokeWidth: 2
                             }
 
                             Text {
@@ -475,7 +493,6 @@ Scope {
                                     height: Data.Settings.iconSm
                                     name: "close"
                                     color: Data.Settings.fgDim
-                                    strokeWidth: 1.9
                                 }
 
                                 MouseArea {
@@ -602,7 +619,6 @@ Scope {
                             height: Data.Settings.iconSm - 4
                             name: notificationBadge.glyph
                             color: badgeSurface.content
-                            strokeWidth: 2.4
                         }
                         SequentialAnimation on opacity {
                             running: notificationBadge.critical
@@ -656,8 +672,8 @@ Scope {
             component DockDivider: Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 1
-                height: 22
-                color: Data.Settings.hairline
+                height: 20
+                color: Data.Settings.edge
             }
         }
     }

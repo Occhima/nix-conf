@@ -7,44 +7,41 @@ Item {
 
     property string name: ""
     property color color: Data.Settings.fgDim
-    property real strokeWidth: 1.8
-    property bool filled: false
 
-    readonly property var glyphs: ({
-        "search": "search",
-        "sun": "clear_day",
-        "cloud": "cloud",
-        "rain": "rainy",
-        "snow": "weather_snowy",
-        "wifi": "wifi",
-        "ethernet": "lan",
-        "bluetooth": "bluetooth",
-        "battery": "battery_horiz_075",
-        "bell": "notifications",
-        "mixer": "tune",
-        "monitor": "monitor",
-        "music": "music_note",
-        "clipboard": "content_paste",
-        "image": "image",
-        "power": "power_settings_new",
-        "ai": "smart_toy",
-        "close": "close"
+    readonly property var lucide: ({
+        "search": 0xe151,
+        "sun": 0xe178,
+        "cloud": 0xe088,
+        "rain": 0xe08e,
+        "snow": 0xe090,
+        "wifi": 0xe1ae,
+        "wifi_off": 0xe1af,
+        "ethernet": 0xe620,
+        "bluetooth": 0xe05c,
+        "battery": 0xe057,
+        "bell": 0xe059,
+        "notifications_off": 0xe05a,
+        "priority_high": 0xe077,
+        "mixer": 0xe29a,
+        "volume_off": 0xe1ac,
+        "monitor": 0xe11d,
+        "music": 0xe122,
+        "clipboard": 0xe085,
+        "image": 0xe0f6,
+        "power": 0xe140,
+        "ai": 0xe116,
+        "mic": 0xe118,
+        "mic_off": 0xe119,
+        "close": 0xe1b2
     })
-
     readonly property real iconSize: Math.max(1, Math.min(root.width, root.height))
 
     Text {
         anchors.centerIn: parent
-        text: root.glyphs[root.name] ?? root.name
+        text: root.lucide[root.name] ? String.fromCodePoint(root.lucide[root.name]) : ""
         color: root.color
-        font.family: "Material Symbols Rounded"
-        font.pixelSize: root.iconSize
-        font.variableAxes: ({
-            "FILL": root.filled ? 1 : 0,
-            "wght": Math.max(100, Math.min(700, Math.round(root.strokeWidth * 200))),
-            "GRAD": 0,
-            "opsz": root.iconSize
-        })
+        font.family: "lucide"
+        font.pixelSize: Math.round(root.iconSize * 0.9)
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering

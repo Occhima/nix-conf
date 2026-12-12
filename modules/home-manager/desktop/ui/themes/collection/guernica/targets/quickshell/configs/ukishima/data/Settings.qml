@@ -10,7 +10,6 @@ Singleton {
     // Independent fallback palette for source previews. The Nix target maps
     // these literals to the current Guernica Base16 palette.
     readonly property color bgColor: "#141818"
-    readonly property color bgColorTranslucent: Qt.alpha(bgColor, 0.62)
     readonly property color bgLight: "#1e2424"
     readonly property color bgLightTranslucent: Qt.alpha(bgLight, 0.68)
     readonly property color bgLighter: "#3c4848"
@@ -33,21 +32,17 @@ Singleton {
     readonly property color borderHover: Qt.rgba(1, 1, 1, 0.14)
     readonly property color hoverBg: Qt.rgba(1, 1, 1, 0.1)
     readonly property color hairline: Qt.alpha(fgColor, 0.12)
-    readonly property color glassEdge: Qt.rgba(1, 1, 1, 0.18)
-    readonly property color glassSpecular: Qt.rgba(1, 1, 1, 0.22)
-    readonly property color surfaceTop: Qt.alpha(bgLight, 0.26)
-    readonly property color surfaceBottom: Qt.alpha(bgColor, 0.40)
-    readonly property color surfaceTopOpen: Qt.alpha(bgLight, 0.40)
-    readonly property color surfaceBottomOpen: Qt.alpha(bgColor, 0.52)
+    readonly property color edge: Qt.alpha(fgColor, 0.08)
+    readonly property color surface: Qt.alpha(bgColor, 0.48)
+    readonly property color surfaceOpen: Qt.alpha(bgColor, 0.60)
 
     readonly property int rounding: 10
     readonly property int popupRadius: 15
-    readonly property real popupScaleHidden: 0.96
 
     readonly property int islandMargin: 8
     readonly property int islandDockHeight: 50
     readonly property int islandDockRadius: 14
-    readonly property int islandDockPadding: 17
+    readonly property int islandDockPadding: 16
 
     readonly property int animFast: 100
     readonly property int animShort: 150
@@ -75,7 +70,6 @@ Singleton {
 
     readonly property color notificationSurface: bgLightTranslucent
     readonly property color notificationBorder: borderNormal
-    readonly property int notificationWidth: 352
     readonly property int notificationRadius: rounding
     readonly property int notificationPadding: spacingLg
     readonly property int notificationGap: spacingSm
