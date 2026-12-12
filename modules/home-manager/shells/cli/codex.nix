@@ -3,11 +3,24 @@
     { pkgs, ... }:
     {
       programs.codex = {
-        enable = false;
-        package = pkgs.codex.overrideAttrs { dontCargoUseSystemLibs = true; };
+        enable = true;
+        package = pkgs.stdenvNoCC.mkDerivation rec {
+          pname = "codex";
+          version = "0.176.0-alpha.37";
+          src = pkgs.fetchurl {
+            url = "https://github.com/openai/codex/releases/download/rust-v${version}/codex-package-x86_64-unknown-linux-musl.tar.gz";
+            hash = "sha256-TOQW2YcVdIjCrMDCXoHJUVGkW6wdZ3WNtPQ4+sBa3zM=";
+          };
+          sourceRoot = ".";
+          dontFixup = true;
+          installPhase = "mkdir $out && cp -r bin codex-package.json codex-path codex-resources $out";
+          meta.mainProgram = "codex";
+        };
         enableMcpIntegration = true;
 
         settings = {
+          features.tui_dots = true;
+          projects."/home/occhima/.config/flake".trust_level = "trusted";
           model_provider = "openai";
           model_reasoning_effort = "high";
           model_reasoning_summary = "concise";

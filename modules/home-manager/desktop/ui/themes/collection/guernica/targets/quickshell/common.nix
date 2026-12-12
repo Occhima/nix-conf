@@ -86,6 +86,37 @@ in
         hm.quickshell-runtime
       ];
 
+      lib.guernicaQuickshell.themedConfig =
+        variant: extraSubstitutions:
+        let
+          palette = {
+            "#141818" = "base00";
+            "#1e2424" = "base01";
+            "#3c4848" = "base02";
+            "#f8f8f8" = "base05";
+            "#909090" = "base03";
+            "#40c4ff" = "base0D";
+            "#ffb000" = "base08";
+            "#a0ff20" = "base0A";
+            "#ff0060" = "base0E";
+            "#c080ff" = "base0C";
+            "#6080ff" = "base09";
+            "#ffe080" = "base0B";
+          };
+          replacements = lib.mapAttrsToList (
+            from: base:
+            "--replace-fail ${lib.escapeShellArg ''"${from}"''} ${lib.escapeShellArg ''"#${config.lib.stylix.colors.${base}}"''}"
+          ) palette;
+        in
+        pkgs.runCommand "quickshell-guernica-${variant}" { } ''
+          mkdir -p "$out"
+          cp -RL ${./.}/configs/${variant}/. "$out/"
+          chmod -R u+w "$out"
+          substituteInPlace "$out/data/Settings.qml" ${
+            lib.concatStringsSep " " (replacements ++ extraSubstitutions)
+          }
+        '';
+
       home.packages = [
         pkgs.blueman
         pkgs.curl

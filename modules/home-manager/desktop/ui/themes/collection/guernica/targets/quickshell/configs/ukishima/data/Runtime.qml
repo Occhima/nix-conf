@@ -3,6 +3,8 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 
+import "root:/services" as Services
+
 Singleton {
     id: root
 
@@ -23,17 +25,13 @@ Singleton {
     IpcHandler {
         target: "guernica-island"
 
-        function dashboard(): void { root.togglePage("launcher") }
-        function launcher(): void { root.togglePage("launcher") }
-        function clipboard(): void { root.togglePage("clipboard") }
-        function bluetooth(): void { root.togglePage("bluetooth") }
-        function mixer(): void { root.togglePage("mixer") }
-        function system(): void { root.togglePage("system") }
-        function calendar(): void { root.togglePage("calendar") }
-        function media(): void { root.togglePage("media") }
-        function notifications(): void { root.togglePage("notifications") }
-        function network(): void { root.togglePage("network") }
-        function power(): void { root.togglePage("power") }
-        function hide(): void { root.closeAll() }
+        function toggle(page: string): void {
+            if (page === "hide") root.closeAll()
+            else if (page === "voice-mute") Services.Ai.toggleMute()
+            else if (page === "voice-off") Services.Ai.stopVoice()
+            else root.togglePage(page)
+        }
+
+        function ask(prompt: string): void { Services.Ai.send(prompt) }
     }
 }

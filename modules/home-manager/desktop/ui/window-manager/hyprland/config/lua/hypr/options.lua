@@ -13,7 +13,7 @@ M.programs = {
   lock = "hyprlock",
   logout = "wlogout",
   emacs = "emacsclient -c",
-  quickshell = "qs -c guernica-ukishima ipc call guernica-island",
+  quickshell = "qs -c guernica-ukishima ipc call guernica-island toggle",
 }
 
 -- Store paths the Nix side injects; unset means the feature falls back.

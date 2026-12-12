@@ -94,6 +94,12 @@
                 repo = "spotify/portal-ai-plugins";
               };
             };
+            heydamir = {
+              source = {
+                source = "github";
+                repo = "heydamir/unslop";
+              };
+            };
           };
           enabledPlugins = {
             #"perplexity@perplexity-mcp-server" = true;
@@ -114,6 +120,7 @@
             "humanizer@humanizer" = true;
             "impeccable@impeccable" = true;
             "portal@portal" = true;
+            "unslop@heydamir" = true;
             # shunt's PreToolUse hooks emit legacy top-level {"decision": ...}
             # JSON; current Claude Code validation rejects it, failing every
             # Bash/Read PreToolUse check and cascading into tool denials.

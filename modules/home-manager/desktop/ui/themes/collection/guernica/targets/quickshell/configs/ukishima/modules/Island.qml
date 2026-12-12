@@ -49,76 +49,39 @@ Scope {
             readonly property bool surfaceOpen: Data.Runtime.surfaceOpen
             readonly property bool searchSurface: Data.Runtime.activePage === "launcher"
                 || Data.Runtime.activePage === "clipboard"
+                || Data.Runtime.activePage === "voice"
+                || Data.Runtime.activePage === "ai"
             readonly property bool dockExpanded: dockHover.hovered || surfaceOpen
             readonly property real availableWidth: Math.max(
                 320,
                 (screen?.width ?? 1920) - Data.Settings.spacingXxl * 2
             )
 
-            function surfaceWidth(page): real {
-                switch (page) {
-                case "launcher": return Data.Settings.launcherWidth
-                case "clipboard": return Data.Settings.clipboardWidth
-                case "bluetooth": return Data.Settings.bluetoothWidth
-                case "mixer": return Data.Settings.mixerWidth
-                case "calendar": return Data.Settings.calendarWidth
-                case "media": return Data.Settings.mediaWidth
-                case "network": return Data.Settings.networkWidth
-                case "notifications": return Data.Settings.notificationsWidth
-                case "power": return Data.Settings.powerWidth
-                default: return Data.Settings.systemWidth
-                }
-            }
-
-            function surfaceHeight(page): real {
-                switch (page) {
-                case "launcher": return Data.Settings.launcherHeight
-                case "clipboard": return Data.Settings.clipboardHeight
-                case "bluetooth": return Data.Settings.bluetoothHeight
-                case "mixer": return Data.Settings.mixerHeight
-                case "calendar": return Data.Settings.calendarHeight
-                case "media": return Data.Settings.mediaHeight
-                case "network": return Data.Settings.networkHeight
-                case "notifications": return Data.Settings.notificationsHeight
-                case "power": return Data.Settings.powerHeight
-                default: return Data.Settings.systemHeight
-                }
-            }
-
-            function surfaceTitle(page): string {
-                switch (page) {
-                case "bluetooth": return "Bluetooth"
-                case "mixer": return "Mixer"
-                case "calendar": return "Weather / Calendar"
-                case "media": return "Media"
-                case "network": return "Network"
-                case "notifications": return "Notifications"
-                case "power": return "Power"
-                default: return "System"
-                }
-            }
-
-            function surfaceGlyph(page): string {
-                switch (page) {
-                case "bluetooth": return "bluetooth"
-                case "mixer": return "mixer"
-                case "calendar": return Services.Weather.glyph
-                case "media": return "music"
-                case "network": return Services.Networking.ethernetConnected ? "ethernet" : "wifi"
-                case "notifications": return "bell"
-                case "power": return "power"
-                default: return "monitor"
-                }
-            }
+            readonly property var pages: ({
+                launcher: { size: [430, 374], component: launcherPage, title: "", glyph: "search" },
+                clipboard: { size: [430, 350], component: clipboardPage, title: "", glyph: "clipboard" },
+                bluetooth: { size: [420, 340], component: bluetoothPage, title: "Bluetooth", glyph: "bluetooth" },
+                mixer: { size: [420, 272], component: mixerPage, title: "Mixer", glyph: "mixer" },
+                calendar: { size: [500, 280], component: calendarPage, title: "Weather / Calendar", glyph: Services.Weather.glyph },
+                media: { size: [430, 176], component: mediaPage, title: "Media", glyph: "music" },
+                network: { size: [430, 330], component: connectivityPage, title: "Network",
+                    glyph: Services.Networking.ethernetConnected ? "ethernet" : "wifi" },
+                notifications: { size: [430, 400], component: notificationsPage, title: "Notifications", glyph: "bell" },
+                power: { size: [370, 176], component: powerPage, title: "Power", glyph: "power" },
+                system: { size: [430, 248], component: systemPage, title: "System", glyph: "monitor" },
+                ai: { size: [430, Services.Ai.messages.length > 0 ? Math.round((screen?.height ?? 1200) * 0.5) : 92], component: aiPage, title: "", glyph: "ai" },
+                voice: { size: [420, 120], component: voicePage, title: "", glyph: "mic" }
+            })
+            readonly property var page: pages[Data.Runtime.activePage] ?? pages.system
 
             readonly property real targetWidth: Math.min(
                 availableWidth,
                 surfaceOpen
-                    ? surfaceWidth(Data.Runtime.activePage)
+                    ? page.size[0]
                     : dockRow.implicitWidth + Data.Settings.islandDockPadding * 2
             )
             readonly property real targetHeight: surfaceOpen
-                ? surfaceHeight(Data.Runtime.activePage)
+                ? page.size[1]
                 : Data.Settings.islandDockHeight
 
             screen: modelData
@@ -324,6 +287,26 @@ Scope {
                                 }
                             }
 
+                            IslandComponents.VoiceDrop {
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: Services.Ai.voice !== "off"
+                                width: 24
+                                height: 24
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    anchors.margins: -6
+                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: mouse => {
+                                        if (mouse.button === Qt.RightButton)
+                                            Services.Ai.stopVoice()
+                                        else
+                                            Data.Runtime.activePage = "voice"
+                                    }
+                                }
+                            }
+
                             Item {
                                 id: expandedSlot
 
@@ -400,6 +383,12 @@ Scope {
                                     }
 
                                     IslandComponents.PillIcon {
+                                        glyph: "ai"
+                                        selected: Services.Ai.busy || Services.Ai.voice !== "off"
+                                        onTriggered: Data.Runtime.togglePage("ai")
+                                    }
+
+                                    IslandComponents.PillIcon {
                                         glyph: "clipboard"
                                         onTriggered: Data.Runtime.togglePage("clipboard")
                                     }
@@ -448,13 +437,13 @@ Scope {
                             IslandComponents.GlyphIcon {
                                 Layout.preferredWidth: Data.Settings.iconMd
                                 Layout.preferredHeight: Data.Settings.iconMd
-                                name: islandWindow.surfaceGlyph(Data.Runtime.activePage)
+                                name: islandWindow.page.glyph
                                 color: Data.Settings.warmAccent
                                 strokeWidth: 2
                             }
 
                             Text {
-                                text: islandWindow.surfaceTitle(Data.Runtime.activePage).toUpperCase()
+                                text: islandWindow.page.title.toUpperCase()
                                 color: Data.Settings.fgDim
                                 font.family: "monospace"
                                 font.pixelSize: Data.Settings.fontXs
@@ -518,20 +507,7 @@ Scope {
                             anchors.rightMargin: 14
                             anchors.bottomMargin: 12
                             active: islandWindow.surfaceOpen
-                            sourceComponent: {
-                                switch (Data.Runtime.activePage) {
-                                case "launcher": return launcherPage
-                                case "clipboard": return clipboardPage
-                                case "bluetooth": return bluetoothPage
-                                case "mixer": return mixerPage
-                                case "calendar": return calendarPage
-                                case "media": return mediaPage
-                                case "network": return connectivityPage
-                                case "notifications": return notificationsPage
-                                case "power": return powerPage
-                                default: return systemPage
-                                }
-                            }
+                            sourceComponent: islandWindow.page.component
                         }
                     }
                 }
@@ -674,6 +650,8 @@ Scope {
             Component { id: notificationsPage; IslandComponents.NotificationsPage {} }
             Component { id: powerPage; IslandComponents.PowerPage {} }
             Component { id: systemPage; IslandComponents.SystemPage {} }
+            Component { id: aiPage; IslandComponents.AiPage {} }
+            Component { id: voicePage; IslandComponents.VoicePage {} }
 
             component DockDivider: Rectangle {
                 anchors.verticalCenter: parent.verticalCenter

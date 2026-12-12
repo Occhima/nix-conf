@@ -27,6 +27,7 @@ Item {
         "clipboard": "content_paste",
         "image": "image",
         "power": "power_settings_new",
+        "ai": "smart_toy",
         "close": "close"
     })
 

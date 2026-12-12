@@ -58,6 +58,10 @@ local function bind_guernica_shell()
     local panels = {
       { "SPACE", "launcher" },
       { "X", "clipboard" },
+      { "I", "ai" },
+      { "SHIFT + I", "voice" },
+      { "ALT + I", "voice-mute" },
+      { "ALT + O", "voice-off" },
       { "CTRL + B", "bluetooth" },
       { "CTRL + M", "mixer" },
       { "CTRL + S", "system" },

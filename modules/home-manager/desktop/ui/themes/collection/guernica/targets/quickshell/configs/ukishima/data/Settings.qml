@@ -49,27 +49,6 @@ Singleton {
     readonly property int islandDockRadius: 14
     readonly property int islandDockPadding: 17
 
-    readonly property int launcherWidth: 430
-    readonly property int launcherHeight: 374
-    readonly property int clipboardWidth: 430
-    readonly property int clipboardHeight: 350
-    readonly property int bluetoothWidth: 420
-    readonly property int bluetoothHeight: 340
-    readonly property int mixerWidth: 420
-    readonly property int mixerHeight: 272
-    readonly property int calendarWidth: 500
-    readonly property int calendarHeight: 280
-    readonly property int mediaWidth: 430
-    readonly property int mediaHeight: 176
-    readonly property int networkWidth: 430
-    readonly property int networkHeight: 330
-    readonly property int notificationsWidth: 430
-    readonly property int notificationsHeight: 400
-    readonly property int systemWidth: 430
-    readonly property int systemHeight: 248
-    readonly property int powerWidth: 370
-    readonly property int powerHeight: 176
-
     readonly property int animFast: 100
     readonly property int animShort: 150
     readonly property int animMedium: 250

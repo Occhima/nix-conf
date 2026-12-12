@@ -11,6 +11,7 @@ Item {
     property string icon: "search"
     property int resultCount: 0
     property int totalCount: resultCount
+    property string meta: resultCount + " / " + totalCount
 
     signal moveRequested(int delta)
     signal accepted()
@@ -72,7 +73,7 @@ Item {
         }
 
         Text {
-            text: root.resultCount + " / " + root.totalCount
+            text: root.meta
             color: Data.Settings.fgDim
             font.family: "monospace"
             font.pixelSize: Data.Settings.fontXs

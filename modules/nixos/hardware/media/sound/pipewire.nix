@@ -42,6 +42,24 @@
 
             # Enable wireplumber
             wireplumber.enable = true;
+
+            extraConfig.pipewire."60-echo-cancel"."context.modules" = singleton {
+              name = "libpipewire-module-echo-cancel";
+              args = {
+                "library.name" = "aec/libspa-aec-webrtc";
+                "aec.args"."webrtc.gain_control" = true;
+                "source.props" = {
+                  "node.name" = "echo-cancel-source";
+                  "node.description" = "Echo-cancelled microphone";
+                  "priority.session" = 0;
+                };
+                "sink.props" = {
+                  "node.name" = "echo-cancel-sink";
+                  "node.description" = "Echo-cancelled output";
+                  "priority.session" = 0;
+                };
+              };
+            };
           };
 
           # Make sure pipewire services start properly
