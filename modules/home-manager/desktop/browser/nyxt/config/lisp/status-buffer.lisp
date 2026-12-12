@@ -574,7 +574,7 @@ button {
           (theme:primary-color theme)
           (theme:action-color theme)
           (theme:warning-color theme)
-          (%hairline (theme:background-color theme) 0.72)
+          (theme:background-color theme)
           (%hairline (theme:on-background-color theme) 0.07)
           (%hairline (theme:on-background-color theme) 0.12)
           (%hairline (theme:on-background-color theme) 0.30)

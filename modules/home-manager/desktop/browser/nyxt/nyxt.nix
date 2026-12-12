@@ -20,9 +20,9 @@
         modules.desktop.apps.flatpak.packages = [
           rec {
             appId = "engineer.atlas.Nyxt";
-            sha256 = "sha256-8JxN2gcOlIsICWjzkTpQT1W7S91gotyyXCuhfKrANok=";
+            sha256 = "sha256-2nyKS1r6RSfEhCIIdPpXlE+iHb+5i2mxivXyC3rTDb4=";
             bundle = "${pkgs.fetchurl {
-              url = "https://github.com/atlas-engineer/nyxt/releases/download/5.1.0/Nyxt-5.1.0-x86_64.flatpak";
+              url = "https://github.com/atlas-engineer/nyxt/releases/download/5.2.0/Nyxt-5.2.0-x86_64.flatpak";
               inherit sha256;
             }}";
           }
@@ -97,6 +97,8 @@
                   name = "nyxt-frameless";
                   match.class = "^nyxt$";
                   border_size = 0;
+                  opacity = "1.0 override 1.0 override";
+                  no_blur = true;
                 }
               ];
             }
@@ -107,6 +109,8 @@
                   name = "nyxt-frameless";
                   "match:class" = "^nyxt$";
                   border_size = 0;
+                  opacity = "1.0 override 1.0 override";
+                  no_blur = true;
                 }
               ];
             };
