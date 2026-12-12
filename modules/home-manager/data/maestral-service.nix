@@ -2,8 +2,30 @@
 # the plain `maestral` module only ships the binaries.
 {
   flake.modules.homeManager.maestral-service =
-    { pkgs, ... }:
+    { pkgs, lib, ... }:
+    let
+      mignore = pkgs.writeText "mignore" ''
+        .venv/
+        .direnv/
+        node_modules/
+        __pycache__/
+        .pytest_cache/
+        .ruff_cache/
+        .mypy_cache/
+        .codegraph/
+        result
+        result-*
+        **/projects/thesis/data/
+        **/projects/thesis/artifacts/
+      '';
+    in
     {
+      home.activation.maestralMignore = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        if [ -d "$HOME/Dropbox" ]; then
+          run install -m 644 ${mignore} "$HOME/Dropbox/.mignore"
+        fi
+      '';
+
       systemd.user.services.maestral = {
         Unit = rec {
           Description = "Maestral - a open-source Dropbox client";
