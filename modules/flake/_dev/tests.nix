@@ -21,7 +21,8 @@ in
         package = pkgs.runCommand "nix-unit-wrapped" { nativeBuildInputs = [ pkgs.makeWrapper ]; } ''
           mkdir -p $out/bin
           makeWrapper ${inputs'.nix-unit.packages.default}/bin/nix-unit $out/bin/nix-unit \
-            --prefix PATH : ${pkgs.git}/bin
+            --prefix PATH : ${pkgs.git}/bin \
+            --add-flags '--gc-roots-dir "$HOME/gcroots"'
         '';
         tests = import ./tests/unit { inherit lib self; };
       };
