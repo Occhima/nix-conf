@@ -33,27 +33,25 @@ written there instead of being copied.
 no pinentry integration, no environment variable and no stdin support, so a
 subprocess with plain pipes (what nyxt/mode/password hands it) has no prompt
 to answer and blocks forever.  `script' allocates that terminal instead, and
-the PIN is piped into it.  ENTRY, PIN and OUTPUT travel as environment
-variables so none shows up in the process list; the terminal's output is
+the PIN is piped into it.  ENTRY, PIN and OUTPUT travel on stdin, one per
+line, so none shows up in the process list and all three survive the hop
+through `flatpak-spawn --host'; the terminal's output is
 discarded, which keeps any pty echo of the PIN out of Nyxt's logs and
 prompts.  OUTPUT is written through a redirection of `passage' itself, so the
 secret never passes through that terminal."
-  (let ((process (sb-ext:run-program
-                  "bash"
-                  (list "-c" "if [ -n \"$PASSAGE_OUT\" ]; then
+  (let* ((argv (%host (list "bash" "-c" "IFS= read -r PASSAGE_PIN; IFS= read -r PASSAGE_ENTRY; IFS= read -r PASSAGE_OUT
+if [ -n \"$PASSAGE_OUT\" ]; then
   cmd=$(printf 'umask 077; passage show -- %q > %q' \"$PASSAGE_ENTRY\" \"$PASSAGE_OUT\")
 else
   cmd=$(printf 'passage show --clip -- %q' \"$PASSAGE_ENTRY\")
 fi
-printf '%s\\n' \"$PASSAGE_PIN\" | script -qec \"$cmd\" /dev/null >/dev/null 2>&1")
-                  :search t :wait t :input nil :output nil :error nil
-                  :environment (append
-                                (list (format nil "PASSAGE_ENTRY=~a" entry)
-                                      (format nil "PASSAGE_PIN=~a" pin))
-                                (when output
-                                  (list (format nil "PASSAGE_OUT=~a"
-                                                (uiop:native-namestring output))))
-                                (sb-ext:posix-environ)))))
+printf '%s\\n' \"$PASSAGE_PIN\" | script -qec \"$cmd\" /dev/null >/dev/null 2>&1")))
+         (process (sb-ext:run-program (first argv) (rest argv)
+                                      :search t :wait nil :input :stream :output nil :error nil)))
+    (ignore-errors
+     (with-open-stream (stdin (sb-ext:process-input process))
+       (format stdin "~a~%~a~%~a~%" pin entry (if output (uiop:native-namestring output) ""))))
+    (sb-ext:process-wait process)
     (eql 0 (sb-ext:process-exit-code process))))
 
 (define-command-global copy-password-pin ()
@@ -148,8 +146,10 @@ Unlike `copy-password-pin', the password never reaches the clipboard."
                 (prompt1 :prompt (format nil "YubiKey PIN for ~a" entry)
                          :sources (list (make-instance 'prompter:raw-source)))))
          (file (merge-pathnames (format nil "nyxt-login-~a" (random most-positive-fixnum))
-                                (uiop:ensure-directory-pathname
-                                 (or (uiop:getenv "XDG_RUNTIME_DIR") "/tmp")))))
+                                (ensure-directories-exist
+                                 (merge-pathnames "nyxt/"
+                                                  (uiop:ensure-directory-pathname
+                                                   (or (uiop:getenv "XDG_RUNTIME_DIR") "/tmp")))))))
     (cond ((null entry))
           ((or (null pin) (string= pin ""))
            (echo-warning "No PIN entered; ~a was not filled." entry))

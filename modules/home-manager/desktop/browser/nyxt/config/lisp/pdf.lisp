@@ -33,7 +33,7 @@
                                                :connect-timeout 10 :read-timeout 60)))
             (ensure-directories-exist file)
             (alexandria:write-byte-vector-into-file bytes file :if-exists :supersede)
-            (uiop:launch-program (list "emacsclient" "-c" "-n" (uiop:native-namestring file))
+            (uiop:launch-program (%host (list "emacsclient" "-c" "-n" (uiop:native-namestring file)))
                                  :output nil :error-output nil)
             (echo "Opened ~a in Emacs" (file-namestring file)))
         (error (condition)

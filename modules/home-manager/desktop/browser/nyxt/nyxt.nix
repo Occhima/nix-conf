@@ -28,13 +28,19 @@
           }
         ];
 
-        services.flatpak.overrides.settings."engineer.atlas.Nyxt".Context.filesystems = [
-          "/nix/store:ro"
-          "xdg-config/nyxt:ro"
-          "xdg-config/flake-nyxt:ro"
-          "xdg-config/flake-themes:ro"
-          "xdg-run/nyxt:create"
-        ];
+        services.flatpak.overrides.settings."engineer.atlas.Nyxt" = {
+          Context.filesystems = [
+            "/nix/store:ro"
+            "xdg-config/nyxt:ro"
+            "xdg-config/flake-nyxt:ro"
+            "xdg-config/flake-themes:ro"
+            "xdg-run/nyxt:create"
+          ];
+          "Session Bus Policy"."org.freedesktop.Flatpak" = "talk";
+          Environment.LIBGHOSTTY_VT =
+            assert lib.versions.majorMinor pkgs.libghostty-vt.version == "1.0";
+            "${pkgs.libghostty-vt}/lib/libghostty-vt.so.1";
+        };
 
         home = {
           packages = [

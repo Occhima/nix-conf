@@ -3,7 +3,7 @@
 (defun %emacs-eval (control &rest args)
   "Evaluate a `format'ted form in the running Emacs daemon, asynchronously."
   (uiop:launch-program
-   (list "emacsclient" "--eval" (apply #'format nil control args))
+   (%host (list "emacsclient" "--eval" (apply #'format nil control args)))
    :output nil
    :error-output nil))
 

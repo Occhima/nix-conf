@@ -13,7 +13,7 @@
 
 (defun %hyprctl (&rest arguments)
   (ignore-errors
-   (uiop:run-program (cons "hyprctl" arguments) :output :string :ignore-error-status t)))
+   (uiop:run-program (%host (cons "hyprctl" arguments)) :output :string :ignore-error-status t)))
 
 (defun %pip-place ()
   "Float and pin the mpv window, then move it to the focused monitor's corner."

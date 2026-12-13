@@ -1,10 +1,15 @@
 (in-package #:nyxt-user)
 
+(defun %flatpak-p ()
+  (plusp (length (uiop:getenv "FLATPAK_ID"))))
+
+(defun %host (argv)
+  "ARGV, a list, routed through the Flatpak host when Nyxt runs inside a sandbox."
+  (if (%flatpak-p) (list* "flatpak-spawn" "--host" argv) argv))
+
 (defun %host-command (command)
-  "COMMAND, routed through the Flatpak host when Nyxt runs inside a sandbox."
-  (if (member :flatpak *features*)
-      (str:concat "flatpak-spawn --host " command)
-      command))
+  "COMMAND, a shell string, routed through the Flatpak host when sandboxed."
+  (if (%flatpak-p) (str:concat "flatpak-spawn --host " command) command))
 
 (define-configuration browser
   ((external-editor-program (%host-command "emacsclient -c"))
