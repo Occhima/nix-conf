@@ -16,7 +16,7 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             Layout.preferredHeight: 28
-            spacing: 8
+            spacing: 14
 
             Text {
                 text: Services.Bluetooth.adapter?.discovering ? "Scanning…" : Services.Bluetooth.statusText
@@ -29,10 +29,9 @@ Item {
 
             Item { Layout.fillWidth: true }
 
-            ActionButton {
-                label: Services.Bluetooth.adapter?.discovering ? "Stop" : "Scan"
+            TextAction {
+                label: Services.Bluetooth.adapter?.discovering ? "stop" : "scan"
                 enabled: Services.Bluetooth.powered
-                accent: Data.Settings.warmAccent
                 onTriggered: {
                     if (Services.Bluetooth.adapter?.discovering)
                         Services.Bluetooth.stopDiscovery()
@@ -41,175 +40,141 @@ Item {
                 }
             }
 
-            ActionButton {
-                label: Services.Bluetooth.powered ? "On" : "Off"
-                accent: Services.Bluetooth.powered
-                    ? Data.Settings.warmAccent
-                    : Data.Settings.fgDim
+            TextAction {
+                label: Services.Bluetooth.powered ? "power: on" : "power: off"
+                active: Services.Bluetooth.powered
                 onTriggered: Services.Bluetooth.toggle()
             }
         }
 
-        Rectangle {
+        ListView {
+            id: deviceList
+
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: 8
-            color: Qt.alpha(Data.Settings.bgColor, 0.36)
-            border.width: 1
-            border.color: Data.Settings.borderSubtle
+            model: Services.Bluetooth.devices
+            spacing: 3
             clip: true
 
-            ListView {
-                id: deviceList
+            delegate: Rectangle {
+                id: deviceRow
 
-                anchors.fill: parent
-                anchors.margins: 5
-                model: Services.Bluetooth.devices
-                spacing: 3
-                clip: true
+                required property int index
+                required property BluetoothDevice modelData
 
-                delegate: Rectangle {
-                    id: deviceRow
+                readonly property bool connected: modelData?.connected ?? false
+                readonly property bool paired: modelData?.paired ?? false
 
-                    required property int index
-                    required property BluetoothDevice modelData
+                width: ListView.view.width
+                height: 40
+                radius: 6
+                color: rowHover.hovered ? Data.Settings.hoverBg : "transparent"
 
-                    readonly property bool connected: modelData?.connected ?? false
-                    readonly property bool paired: modelData?.paired ?? false
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 8
 
-                    width: ListView.view.width
-                    height: 43
-                    radius: 6
-                    color: rowMouse.containsMouse ? Data.Settings.hoverBg : "transparent"
+                    Image {
+                        Layout.preferredWidth: 14
+                        Layout.preferredHeight: 14
+                        sourceSize: Qt.size(width, height)
+                        opacity: deviceRow.connected ? 1 : 0.6
+                        source: Quickshell.iconPath(
+                            deviceRow.modelData.icon?.length
+                                ? deviceRow.modelData.icon
+                                : "bluetooth-symbolic"
+                        )
+                    }
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 7
-                        anchors.rightMargin: 5
-                        spacing: 8
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
 
-                        Rectangle {
-                            Layout.preferredWidth: 24
-                            Layout.preferredHeight: 24
-                            radius: 5
-                            color: Data.Settings.bgLight
-
-                            Image {
-                                anchors.centerIn: parent
-                                width: 14
-                                height: 14
-                                sourceSize: Qt.size(width, height)
-                                source: Quickshell.iconPath(
-                                    deviceRow.modelData.icon?.length
-                                        ? deviceRow.modelData.icon
-                                        : "bluetooth-symbolic"
-                                )
-                            }
-                        }
-
-                        ColumnLayout {
+                        Text {
                             Layout.fillWidth: true
-                            spacing: 0
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: deviceRow.modelData.name || "Unknown device"
-                                color: Data.Settings.fgColor
-                                font.family: "monospace"
-                                font.pixelSize: Data.Settings.fontSm
-                                font.weight: Font.DemiBold
-                                elide: Text.ElideRight
-                            }
-                            Text {
-                                Layout.fillWidth: true
-                                text: deviceRow.connected
-                                    ? "Connected · " + deviceRow.modelData.address
-                                    : deviceRow.paired
-                                        ? "Paired · " + deviceRow.modelData.address
-                                        : deviceRow.modelData.address
-                                color: deviceRow.connected
-                                    ? Data.Settings.fgColor
-                                    : Data.Settings.fgDim
-                                font.family: "monospace"
-                                font.pixelSize: Data.Settings.fontXs
-                                elide: Text.ElideRight
-                            }
+                            text: deviceRow.modelData.name || "Unknown device"
+                            color: Data.Settings.fgColor
+                            font.family: "monospace"
+                            font.pixelSize: Data.Settings.fontSm
+                            font.weight: Font.DemiBold
+                            elide: Text.ElideRight
                         }
-
-                        ActionButton {
-                            label: deviceRow.connected
-                                ? "Drop"
+                        Text {
+                            Layout.fillWidth: true
+                            text: deviceRow.connected
+                                ? "Connected · " + deviceRow.modelData.address
                                 : deviceRow.paired
-                                    ? "Join"
-                                    : "Pair"
-                            accent: deviceRow.connected
-                                ? Data.Settings.fgDim
-                                : Data.Settings.warmAccent
-                            onTriggered: {
-                                if (deviceRow.connected)
-                                    Services.Bluetooth.disconnectDevice(deviceRow.modelData)
-                                else if (deviceRow.paired)
-                                    Services.Bluetooth.connectDevice(deviceRow.modelData)
-                                else
-                                    deviceRow.modelData.pair()
-                            }
+                                    ? "Paired · " + deviceRow.modelData.address
+                                    : deviceRow.modelData.address
+                            color: deviceRow.connected
+                                ? Data.Settings.fgColor
+                                : Data.Settings.fgDim
+                            font.family: "monospace"
+                            font.pixelSize: Data.Settings.fontXs
+                            elide: Text.ElideRight
                         }
                     }
 
-                    MouseArea {
-                        id: rowMouse
-                        anchors.fill: parent
-                        acceptedButtons: Qt.NoButton
-                        hoverEnabled: true
+                    TextAction {
+                        active: rowHover.hovered
+                        label: deviceRow.connected
+                            ? "disconnect →"
+                            : deviceRow.paired
+                                ? "connect →"
+                                : "pair →"
+                        onTriggered: {
+                            if (deviceRow.connected)
+                                Services.Bluetooth.disconnectDevice(deviceRow.modelData)
+                            else if (deviceRow.paired)
+                                Services.Bluetooth.connectDevice(deviceRow.modelData)
+                            else
+                                deviceRow.modelData.pair()
+                        }
                     }
                 }
 
-                Text {
-                    anchors.centerIn: parent
-                    visible: !Services.Bluetooth.powered || deviceList.count === 0
-                    text: Services.Bluetooth.powered
-                        ? "No Bluetooth devices found"
-                        : "Bluetooth is switched off"
-                    color: Data.Settings.fgDim
-                    font.pixelSize: Data.Settings.fontSm
+                HoverHandler {
+                    id: rowHover
                 }
+            }
+
+            Text {
+                anchors.centerIn: parent
+                visible: !Services.Bluetooth.powered || deviceList.count === 0
+                text: Services.Bluetooth.powered
+                    ? "No Bluetooth devices found"
+                    : "Bluetooth is switched off"
+                color: Data.Settings.fgDim
+                font.family: "monospace"
+                font.pixelSize: Data.Settings.fontSm
             }
         }
     }
 
-    component ActionButton: Rectangle {
-        id: button
-
-        required property string label
-        property color accent: Data.Settings.warmAccent
+    component TextAction: Text {
+        property string label
+        property bool active: false
         signal triggered()
 
-        implicitWidth: buttonLabel.implicitWidth + 16
-        implicitHeight: 23
-        radius: 6
-        color: buttonMouse.containsMouse
-            ? Qt.alpha(accent, 0.18)
-            : Qt.alpha(Data.Settings.bgLighter, 0.55)
-        border.width: 1
-        border.color: Qt.alpha(accent, 0.28)
-        opacity: enabled ? 1 : 0.35
-
-        Text {
-            id: buttonLabel
-            anchors.centerIn: parent
-            text: button.label
-            color: button.accent
-            font.family: "monospace"
-            font.pixelSize: Data.Settings.fontXs
-        }
+        text: label
+        color: !enabled
+            ? Qt.alpha(Data.Settings.fgDim, 0.5)
+            : active || actionMouse.containsMouse
+                ? Data.Settings.warmAccent
+                : Data.Settings.fgDim
+        font.family: "monospace"
+        font.pixelSize: Data.Settings.fontXs
 
         MouseArea {
-            id: buttonMouse
+            id: actionMouse
             anchors.fill: parent
-            enabled: button.enabled
+            anchors.margins: -4
+            enabled: parent.enabled
             hoverEnabled: true
-            cursorShape: button.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-            onClicked: button.triggered()
+            cursorShape: Qt.PointingHandCursor
+            onClicked: parent.triggered()
         }
     }
 }
