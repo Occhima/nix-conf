@@ -113,11 +113,7 @@ in
         agents = {
           swarm_model = "inherit";
           swarm_spawn_mode = "inline";
-          swarm_gallery_max_pct = 35;
           memory_sidecar_enabled = true;
-          memory_rerank_cadence = 3;
-          memory_rerank_judges = 2;
-          memory_rerank_min_agree = 2;
         };
 
         ambient = {
@@ -182,6 +178,8 @@ in
           ".jcode/config.toml".source = configFile;
           ".config/agents/skills".source = aiAssets.skills;
           ".config/AGENTS.md".source = aiAssets.agentsMd;
+          ".jcode/prompt-overlay.md".source = aiAssets.agentsMd;
+          ".agents/skills".source = aiAssets.skills;
         };
       };
     };
