@@ -1,6 +1,6 @@
 {
   flake.modules.homeManager.codex =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       programs.codex = {
         enable = true;
@@ -20,7 +20,10 @@
 
         settings = {
           features.tui_dots = true;
-          projects."/home/occhima/.config/flake".trust_level = "trusted";
+          projects = {
+            ${config.home.homeDirectory}.trust_level = "trusted";
+            "${config.home.homeDirectory}/.config/flake".trust_level = "trusted";
+          };
           model_provider = "openai";
           model_reasoning_effort = "high";
           model_reasoning_summary = "concise";
