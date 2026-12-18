@@ -3,11 +3,12 @@
   lib,
   stdenv,
   stdenvNoCC,
+  fetchurl,
   cacert,
   curl,
   git,
   jq,
-  sbcl_2_6_8,
+  sbcl_2_6_9,
   cef-binary,
   cmake,
   wrapGAppsHook3,
@@ -21,13 +22,14 @@
   gtk3,
   gsettings-desktop-schemas,
   libfixposix,
+  libffi,
   openssl,
   sqlite,
   enchant,
   xdg-utils,
 }:
 let
-  depsHash = "sha256-obs3KcjJBG2mKuJg1PcQCNqgIqHZJgqwJnGQbA7ox98=";
+  depsHash = "sha256-U3FSgn4/3lkO57VjM2z6epOHc6IQv0Bz3uUKx7/LrFI=";
 
   ocicl = stdenvNoCC.mkDerivation {
     name = "nyxt-dev-ocicl-${src.shortRev}";
@@ -42,12 +44,29 @@ let
     outputHash = depsHash;
   };
 
-  cef = cef-binary.override {
-    version = "150.0.22";
-    gitRevision = "c1a097e";
-    chromiumVersion = "150.0.7871.256";
-    srcHashes.x86_64-linux = "sha256-3Rtcw6xu/mWex+jpsGd7pOQyFqL+/K/Vq8k0CDfjLZY=";
+  sbcl = sbcl_2_6_9.overrideAttrs {
+    version = "2.6.10";
+    src = fetchurl {
+      url = "mirror://sourceforge/project/sbcl/sbcl/2.6.10/sbcl-2.6.10-source.tar.bz2";
+      hash = "sha256-wj6sHQqprgrdfrdB88kbgW9c4hYUfze5naFXjlJhsXw=";
+    };
+    doCheck = false;
   };
+
+  cefVersion = "150.0.22+gc1a097e+chromium-150.0.7871.256";
+  cef =
+    (cef-binary.override {
+      version = "150.0.22";
+      gitRevision = "c1a097e";
+      chromiumVersion = "150.0.7871.256";
+    }).overrideAttrs
+      {
+        src = fetchurl {
+          name = "cef_binary_linux64_minimal.tar.bz2";
+          url = "https://github.com/atlas-engineer/cef/releases/download/${lib.escapeURL cefVersion}/${lib.escapeURL "cef_binary_${cefVersion}_linux64_minimal.tar.bz2"}";
+          hash = "sha256-ZOxOaXmaMkK5IPrhMDn863fgjLKgtfqONsdl4ZFkJCk=";
+        };
+      };
 
   cefRuntime = [
     "libcl-cef.so"
@@ -79,7 +98,7 @@ stdenv.mkDerivation {
   ];
 
   buildInputs = [
-    sbcl_2_6_8
+    sbcl
     libfixposix
     wayland
     libx11
@@ -95,6 +114,7 @@ stdenv.mkDerivation {
       openssl
       sqlite
       libfixposix
+      libffi
       enchant
       libGL
       libx11
@@ -155,6 +175,8 @@ stdenv.mkDerivation {
       cp "$cefBuild/$name" $appdir/usr/lib/cef/
     done
     cp -r "$cefBuild/locales" $appdir/usr/lib/cef/
+    mv $out/bin/nyxt $out/bin/nyxt-dev
+    substituteInPlace $out/share/applications/*.desktop --replace-fail 'Exec=nyxt' 'Exec=nyxt-dev'
     runHook postInstall
   '';
 
@@ -171,11 +193,11 @@ stdenv.mkDerivation {
   dontStrip = true;
   dontPatchELF = true;
 
-  passthru = { inherit ocicl cef; };
+  passthru = { inherit ocicl cef sbcl; };
 
   meta = {
-    description = "Infinitely extensible web browser, master branch (CEF renderer)";
-    mainProgram = "nyxt";
+    description = "Infinitely extensible web browser, develop branch (CEF renderer)";
+    mainProgram = "nyxt-dev";
     homepage = "https://nyxt.atlas.engineer";
     license = lib.licenses.bsd3;
     platforms = [ "x86_64-linux" ];

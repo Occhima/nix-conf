@@ -1,8 +1,8 @@
-# Nyxt: master build (nyxt-dev) and runnable app.
+# Nyxt: develop branch build (nyxt-dev) and runnable app.
 { inputs, ... }:
 {
   flake-file.inputs.nyxt-src = {
-    url = "github:atlas-engineer/nyxt";
+    url = "github:atlas-engineer/nyxt/develop";
     flake = false;
   };
 
@@ -17,8 +17,8 @@
 
       apps.nyxt-dev = {
         type = "app";
-        program = "${self'.packages.nyxt-dev}/bin/nyxt";
-        meta.description = "Nyxt browser built from master";
+        program = "${self'.packages.nyxt-dev}/bin/nyxt-dev";
+        meta.description = "Nyxt browser built from the develop branch";
       };
     };
 }

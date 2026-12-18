@@ -83,7 +83,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nyxt-src = {
-      url = "github:atlas-engineer/nyxt";
+      url = "github:atlas-engineer/nyxt/develop";
       flake = false;
     };
     oh-my-pi = {
