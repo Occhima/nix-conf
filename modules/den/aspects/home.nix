@@ -21,6 +21,7 @@ in
       flatpak = "flatpak-daemon";
       podman = "podman-host";
       niri = "display-niri";
+      opensky = "desktop-a11y";
     })
     {
       pentesting = {
@@ -135,6 +136,7 @@ in
           hyprland
           flatpak
           guernica
+          opensky
         ]);
     }
   ];

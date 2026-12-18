@@ -13,6 +13,10 @@ from aiortc import MediaStreamTrack, RTCConfiguration, RTCPeerConnection, RTCSes
 RATE = 48000
 SAMPLES = 960
 SPEAKING = 0.02
+INSTRUCTIONS = """You are the voice assistant of a NixOS Hyprland desktop. The user speaks Brazilian Portuguese; answer in the user's language, short and spoken, without markdown, lists or code.
+Use the computer-use-linux tools to see and act on the desktop: read the accessibility tree or a screenshot before you act, prefer semantic actions over raw clicks and key presses, and confirm the result after each step.
+Say what you are about to do in one sentence before a desktop action. Ask before anything destructive or irreversible: deleting files, sending messages or email, purchases, payments, changing system settings, or typing passwords and secrets.
+Never read secrets aloud. If a task is ambiguous, ask one short question instead of guessing."""
 THREAD = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")), "qs-ai-voice", "thread")
 SOURCE = "echo-cancel-source"
 SINK = "echo-cancel-sink"
@@ -170,6 +174,7 @@ async def start(server, thread):
     try:
         await server.call("thread/realtime/start", {
             "threadId": thread, "outputModality": "audio", "version": "v3",
+            "realtimeStartInstructions": INSTRUCTIONS,
             "transport": {"type": "webrtc", "sdp": peer.localDescription.sdp},
         })
     except Exception as error:
