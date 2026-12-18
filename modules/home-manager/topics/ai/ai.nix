@@ -25,6 +25,10 @@ in
 
       graphify = pkgs.graphify.overridePythonAttrs (old: {
         dependencies = old.dependencies ++ old.optional-dependencies.mcp;
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace graphify/detect.py \
+            --replace-fail "DOC_EXTENSIONS = {" "DOC_EXTENSIONS = {'.nix', '.qml', "
+        '';
       });
       graphifyOpencodePlugin = pkgs.runCommand "graphify-opencode-plugin.js" { } ''
         export HOME=$TMPDIR GRAPHIFY_NO_AUTO_REFRESH=1
