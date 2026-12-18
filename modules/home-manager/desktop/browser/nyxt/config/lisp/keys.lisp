@@ -1,17 +1,15 @@
 (in-package #:nyxt-user)
 
 (defvar *leader* "C-M-o"
-  "Prefix every binding of this configuration hangs off; change it here only.")
+  "Prefix for every binding below.")
 
 (defun leader (&rest keys-and-commands)
-  "KEYS-AND-COMMANDS, alternating keyspec and command, with `*leader*' prepended
-to every keyspec, ready for `keymaps:define-keyscheme-map'."
+  "KEYS-AND-COMMANDS with `*leader*' prepended to every keyspec."
   (loop for (keys command) on keys-and-commands by #'cddr
         append (list (str:concat *leader* " " keys) command)))
 
 (defun define-leader-group (keys name)
-  "Name the prefix `*leader*' KEYS as NAME in which-key, or the leader itself
-when KEYS is empty."
+  "Label the prefix `*leader*' KEYS as NAME in which-key."
   (setf (gethash (if (str:emptyp keys) *leader* (str:concat *leader* " " keys))
                  *which-key-labels*)
         name))
@@ -22,8 +20,7 @@ when KEYS is empty."
 
 (define-configuration base-mode
   ((keyscheme-map
-    ;; notinline turns off the function's compiler macro, which type-checks
-    ;; literal binding lists and signals on the computed one `leader' builds.
+    ;; notinline skips the compiler macro that rejects computed binding lists.
     (locally (declare (notinline keymaps:define-keyscheme-map))
      (keymaps:define-keyscheme-map
       "research" (list :import %slot-value%)

@@ -1,9 +1,6 @@
 (in-package #:nyxt-user)
 
-;; Themed, pretty-printed view-source.  Overrides upstream's handler, which
-;; serves raw text/plain and leaves rendering to Chromium's white plain-text
-;; viewer.  Callbacks in `nyxt::*schemes*' are read when the browser registers
-;; custom schemes at startup, which happens after config load, so this wins.
+;; Themed view-source, replacing upstream's plain-text one.
 
 (defparameter %void-elements
   '("area" "base" "br" "col" "embed" "hr" "img" "input" "link" "meta" "param"
@@ -52,8 +49,6 @@ Indentation comes from nested .node divs (see CSS), not spaces."
     (plump:element
      (let* ((children (coerce (plump:children node) 'list))
             (fulltext-p (typep node 'plump:fulltext-element))
-            ;; ponytail: single text child inlines on one line; real
-            ;; syntax-highlighting can come later if wanted.
             (inline-p (and (not fulltext-p)
                            (= 1 (length children))
                            (typep (first children) 'plump:text-node)

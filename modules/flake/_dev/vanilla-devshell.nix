@@ -65,6 +65,18 @@
                   nix-search-tv print | fzf --preview 'nix-search-tv preview {}' --scheme history
                 '';
               })
+
+              (writeShellApplication {
+                name = "test-nyxt";
+                runtimeInputs = [ git ];
+                text = ''
+                  root="''${PRJ_ROOT:-$(git rev-parse --show-toplevel)}"
+                  exec ${lib.getExe self'.packages.nyxt-dev} \
+                    --config "$root/modules/home-manager/desktop/browser/nyxt/config/config.lisp" \
+                    --socket "''${XDG_RUNTIME_DIR:-/tmp}/nyxt-dev.socket" \
+                    "$@"
+                '';
+              })
             ]
             ++ lib.lists.optionals pkgs.stdenv.hostPlatform.isLinux [ deploy-rs ];
           shellHook = ''

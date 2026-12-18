@@ -7,8 +7,7 @@
   (ignore-errors (uiop:read-file-form *site-modes-file*))
   "List of (HOST ENABLED DISABLED ZOOM MUTED) re-applied on every load of HOST.
 
-ENABLED and DISABLED are mode names; ZOOM is a ratio, or NIL for the default.
-Entries saved before ZOOM and MUTED existed have only the first three.")
+ENABLED and DISABLED are mode names; ZOOM is a ratio, or NIL for the default.")
 
 (defvar *site-zoomed-buffers* (make-hash-table :synchronized t :test 'eq :weakness :key)
   "Buffers whose zoom or sound came from a remembered site, to undo on leaving it.")
@@ -56,8 +55,7 @@ Entries saved before ZOOM and MUTED existed have only the first three.")
       (when disabled (disable-modes* disabled (buffer mode)))))
   url)
 
-;; Zoom and sound wait for load-finished: the URL at load-started can still
-;; be the previous page's for a link click.
+;; At load-started the URL can still be the previous page's.
 (defmethod on-signal-load-finished ((mode site-modes-mode) url title)
   (declare (ignore title))
   (let* ((buffer (buffer mode))

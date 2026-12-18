@@ -18,10 +18,7 @@
     uri))
 
 (defun url-increment (url delta)
-  "URL with the last number of its path or query moved by DELTA, or NIL.
-
-Zero padding is kept, so page-009 becomes page-010.  The host is never
-touched, which keeps numbers in domain names out of it."
+  "URL with the last number of its path or query moved by DELTA, or NIL."
   (let* ((uri (quri:uri url))
          (tail (format nil "~@[~a~]~@[?~a~]" (quri:uri-path uri) (quri:uri-query uri)))
          (last-start nil)

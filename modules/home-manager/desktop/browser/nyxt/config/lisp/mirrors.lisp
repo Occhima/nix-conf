@@ -7,9 +7,7 @@
     ("youtu.be" . "yewtu.be")
     ("reddit.com" . "old.reddit.com")
     ("www.reddit.com" . "old.reddit.com"))
-  "Alist mapping an upstream host to the front-end to use instead.
-
-The front-ends match the ones already used by *EXTRA-SEARCH-ENGINES*.")
+  "Alist mapping an upstream host to the front-end to use instead.")
 
 (defun %mirror-url (url)
   "URL with its host swapped for a front-end, or NIL when none applies."
@@ -21,12 +19,7 @@ The front-ends match the ones already used by *EXTRA-SEARCH-ENGINES*.")
       mirrored)))
 
 (define-mode mirror-mode ()
-  "Send mainstream sites to privacy-preserving front-ends.
-
-The CEF renderer never runs `request-resource-hook' for navigations, so redirects cannot
-happen before the request leaves.  `on-signal-load-started' is the earliest
-point Nyxt exposes here, so the original page starts loading and is navigated
-away from immediately."
+  "Send mainstream sites to privacy-preserving front-ends."
   ((visible-in-status-p nil)))
 
 (defmethod on-signal-load-started ((mode mirror-mode) url)

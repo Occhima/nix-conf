@@ -5,10 +5,7 @@
    (password::password-directory
     (or (uiop:getenv "PASSAGE_DIR")
         (format nil "~a/.config/secrets/store" (uiop:getenv "HOME")))))
-  (:documentation "`passage' as Nyxt's password manager.
-
-`passage' keeps the password-store CLI but encrypts with age, so entries end in
-.age rather than .gpg and `list-passwords' has to glob for those instead."))
+  (:documentation "`passage' as Nyxt's password manager."))
 
 (defmethod password:list-passwords ((interface passage-interface))
   (alexandria:when-let
@@ -24,21 +21,9 @@
 (define-configuration nyxt/mode/password:password-mode
   ((nyxt/mode/password:password-interface (make-instance 'passage-interface))))
 
+; passage reads the YubiKey PIN from a terminal only, so `script' provides one.
 (defun %run-passage-with-pin (entry pin &key output)
-  "Run `passage show --clip' for ENTRY, feeding PIN to its terminal prompt.
-Returns T on a clean exit.  With OUTPUT, a pathname, the decrypted entry is
-written there instead of being copied.
-
-`passage' insists on reading the YubiKey PIN from a terminal: the plugin has
-no pinentry integration, no environment variable and no stdin support, so a
-subprocess with plain pipes (what nyxt/mode/password hands it) has no prompt
-to answer and blocks forever.  `script' allocates that terminal instead, and
-the PIN is piped into it.  ENTRY, PIN and OUTPUT travel on stdin, one per
-line, so none shows up in the process list and all three survive the hop
-through `flatpak-spawn --host'; the terminal's output is
-discarded, which keeps any pty echo of the PIN out of Nyxt's logs and
-prompts.  OUTPUT is written through a redirection of `passage' itself, so the
-secret never passes through that terminal."
+  "Run `passage show --clip' for ENTRY, feeding PIN to its terminal prompt."
   (let* ((argv (%host (list "bash" "-c" "IFS= read -r PASSAGE_PIN; IFS= read -r PASSAGE_ENTRY; IFS= read -r PASSAGE_OUT
 if [ -n \"$PASSAGE_OUT\" ]; then
   cmd=$(printf 'umask 077; passage show -- %q > %q' \"$PASSAGE_ENTRY\" \"$PASSAGE_OUT\")
@@ -55,11 +40,7 @@ printf '%s\\n' \"$PASSAGE_PIN\" | script -qec \"$cmd\" /dev/null >/dev/null 2>&1
     (eql 0 (sb-ext:process-exit-code process))))
 
 (define-command-global copy-password-pin ()
-  "Copy a password to the clipboard, asking for the YubiKey PIN first.
-
-Nyxt's own password-copy hands `passage' a subprocess with no terminal, so
-the PIN prompt blocks forever.  This asks here instead and feeds the answer
-to a one-shot `script' invocation -- prompt, pipe, cleaned up, done."
+  "Copy a password to the clipboard, asking for the YubiKey PIN first."
   (let ((entry (prompt1 :prompt "Password"
                         :sources (list (make-instance 'prompter:source
                                                       :name "Passwords"
@@ -88,10 +69,7 @@ to a one-shot `script' invocation -- prompt, pipe, cleaned up, done."
                      entries))))
 
 (defun %parse-password-entry (entry text)
-  "Values PASSWORD and USERNAME from the decrypted TEXT of ENTRY.
-
-The username is the first `login:', `user:', `username:' or `email:' line,
-else the entry's file name, as in pass's site/username layout."
+  "Values PASSWORD and USERNAME from the decrypted TEXT of ENTRY."
   (let ((lines (str:lines text)))
     (values (first lines)
             (or (loop for line in (rest lines)
@@ -122,18 +100,13 @@ else the entry's file name, as in pass's site/username layout."
   if (pw) { set(pw, pass); pw.focus(); } else if (un) { un.focus(); }
   return (un ? 1 : 0) + (pw ? 2 : 0);
 })(~a, ~a);"
-  "Fills the last visible text field before the first visible password field,
-and that password field.  The native value setter plus input events is what
-React and Vue forms need to notice the change.  A username-only step, as in
-two-page logins, gets just the username.")
+  "Fill the username and password fields of the page's login form.")
 
 (defun %js-string (string)
   (cl-json:encode-json-to-string string))
 
 (define-command-global fill-login (buffer)
-  "Fill the page's login form from the passage entry matching its host.
-
-Unlike `copy-password-pin', the password never reaches the clipboard."
+  "Fill the page's login form from the passage entry matching its host."
   (let* ((entries (password:list-passwords (make-instance 'passage-interface)))
          (matches (%host-password-entries (url buffer) entries))
          (entry (if (= 1 (length matches))

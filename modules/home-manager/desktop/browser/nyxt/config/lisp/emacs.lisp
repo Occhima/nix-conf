@@ -80,9 +80,7 @@
                       (unless (%arxiv-id (%current-url-string buffer)) (%page-doi buffer))))
 
 (define-command open-in-emacs (buffer)
-  "Open the current URL in Emacs's eww.
-
-Not `browse-url': both Emacs configurations point that back at Nyxt."
+  "Open the current URL in Emacs's eww."
   (%emacs-eval "(eww ~s)" (%current-url-string buffer))
   (echo "Opening in eww"))
 

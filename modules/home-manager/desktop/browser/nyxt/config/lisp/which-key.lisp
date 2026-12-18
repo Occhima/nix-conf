@@ -7,18 +7,10 @@
   "Largest share of the window the popup may cover; it scrolls past that.")
 
 (defvar *which-key-labels* (make-hash-table :synchronized t :test 'equal)
-  "Prefix keyspec -> group name shown instead of +prefix, as which-key's
-replacement alist.  Filled by `define-leader-group'.")
+  "Prefix keyspec -> group name shown instead of +prefix, as which-key's")
 
 (defvar *which-key-views* (make-hash-table :synchronized t :test 'eq :weakness :key)
-  "Window -> the `message-buffer' used as that window's popup.
-
-A `message-buffer' because it is a bare CEF panel view Nyxt already
-knows how to write HTML into, and it is neither a `context-buffer' (so it
-stays out of `buffer-list') nor attached to any page.  Drawing in a view of
-our own, rather than in the page, is what keeps the popup working on pages
-whose Trusted Types or CSP reject injected markup -- YouTube and Gmail --
-and keeps the page from reflowing under it.")
+  "Window -> the `message-buffer' used as that window's popup.")
 
 (defvar *which-key-shown* (make-hash-table :synchronized t :test 'eq :weakness :key)
   "Window -> T while its popup is attached.")
@@ -31,11 +23,7 @@ and keeps the page from reflowing under it.")
      (t (princ-to-string value)))))
 
 (defun %which-key-entries (keymaps prefix)
-  "Sorted (KEY LABEL PREFIX-P) for every key that can follow PREFIX in KEYMAPS.
-
-Candidates are gathered from every keymap and its parents, then each is
-resolved with `keymaps:lookup-key' itself, so shadowing, parent order and key
-translation match what pressing the key would really run."
+  "Sorted (KEY LABEL PREFIX-P) for every key that can follow PREFIX in KEYMAPS."
   (let ((start (str:concat prefix " "))
         (candidates '()))
     (dolist (keymap keymaps)
@@ -107,10 +95,7 @@ translation match what pressing the key would really run."
                (:span :class (if prefix-p "wk-cmd prefix" "wk-cmd") label))))))
 
 (defun %which-key-view (window)
-  "WINDOW's popup view, made on first use.
-
-Made while the prefix delay runs, not when showing: the view loads
-about:blank asynchronously, and HTML written before that load would be lost."
+  "WINDOW's popup view, made on first use."
   (or (gethash window *which-key-views*)
       (setf (gethash window *which-key-views*)
             (make-instance 'message-buffer :window window))))
@@ -148,10 +133,7 @@ about:blank asynchronously, and HTML written before that load would be lost."
   "Show the keys that can follow a prefix key, like Emacs' which-key."
   ((visible-in-status-p nil)))
 
-;; Nyxt calls this in a thread of its own per key, right before
-;; `dispatch-input-event' runs on the key stack, so sleeping here delays
-;; nothing but the popup.  The stack still holding the same keys after the
-;; delay is what tells a pause on a prefix from a sequence typed through.
+;; Runs in its own thread per key, so the sleep only delays the popup.
 (defmethod on-signal-key-press ((mode which-key-mode) key)
   (declare (ignore key))
   (ignore-errors

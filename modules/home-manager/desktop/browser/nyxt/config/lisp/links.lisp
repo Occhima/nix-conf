@@ -3,10 +3,7 @@
 (defvar *tracking-parameters*
   '("fbclid" "gclid" "dclid" "gbraid" "wbraid" "msclkid" "yclid" "igshid"
     "mc_cid" "mc_eid" "_hsenc" "_hsmi" "ref_src" "ref_url" "spm")
-  "Query parameters dropped from copied URLs, besides every utm_* one.
-
-`reduce-tracking-mode' no longer exists upstream, so
-this is where tracking parameters get stripped.")
+  "Query parameters dropped from copied URLs, besides every utm_* one.")
 
 (defun %tracking-parameter-p (name)
   (or (str:starts-with-p "utm_" name :ignore-case t)

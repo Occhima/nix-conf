@@ -72,10 +72,7 @@
             (in-package #:nyxt-user)
 
             (define-command-global start-slynk (&optional (port 4008))
-              "Start a Slynk server on localhost, for `sly-connect' from Emacs.
-
-            This lets Emacs evaluate arbitrary code inside Nyxt, so it binds to the
-            loopback interface only and is never started automatically."
+              "Start a Slynk server on 127.0.0.1 for `sly-connect' from Emacs."
               (handler-case
                   (progn
                     (asdf:initialize-output-translations

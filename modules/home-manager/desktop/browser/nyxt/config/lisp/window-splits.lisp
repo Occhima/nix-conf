@@ -4,10 +4,7 @@
   ()
   (:export-class-name-p t)
   (:metaclass user-class)
-  (:documentation "Panel opened by `split-right', browsing like the page beside it.
-
-Nyxt 5 has no in-window splits, only side panels, so a split is a panel that
-gets back the browsing modes panels drop and is not held to their 640px cap."))
+  (:documentation "Panel opened by `split-right', browsing like the page beside it."))
 
 (defmethod default-modes :around ((buffer split-panel))
   (remove-duplicates
@@ -43,7 +40,6 @@ gets back the browsing modes panels drop and is not held to their 640px cap."))
 (defun %half-width (window)
   (floor (or (ignore-errors (ffi-width window)) 1600) 2))
 
-;; ponytail: width is pixels, so a window resize leaves the split as it was; `balance-splits' redoes it.
 (defmethod (setf nyxt::width) :around (value (panel split-panel))
   (setf (slot-value panel 'nyxt::width)
         (max 160 (min value (- (* 2 (%half-width (window panel))) 160))))

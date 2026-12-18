@@ -6,11 +6,7 @@
 
 (defvar *previous-session-file*
   (merge-pathnames "nyxt/session-previous.lisp" (uiop:xdg-data-home))
-  "The session the last run left behind, rotated here at startup.
-
-Rotating before autosave starts is what keeps a crashed session restorable:
-otherwise the first save of the fresh run would overwrite it with the start
-page alone.")
+  "The session the last run left behind, rotated here at startup.")
 
 (defvar *session-interval* 60
   "Seconds between session autosaves.")
@@ -73,8 +69,6 @@ page alone.")
            (echo-warning "No previous session to restore."))
           (t
            (setf *session-restored-p* t)
-           ;; ponytail: every buffer loads at once; lazy loading needs a
-           ;; load-on-focus hook if sessions grow to dozens of buffers.
            (dolist (url urls)
              (make-buffer :url (quri:uri url)))
            (echo "Restored ~a buffer~:p." (length urls))))))

@@ -4,9 +4,7 @@
   (list (merge-pathnames "nyxt/userscripts/" (uiop:xdg-data-home))
         (merge-pathnames "userscripts/" (uiop:pathname-parent-directory-pathname
                                          (uiop:pathname-directory-pathname *load-truename*))))
-  "Directories searched for Greasemonkey-style *.user.js files.
-
-The first is writable; the second ships with this configuration.")
+  "Directories searched for Greasemonkey-style *.user.js files.")
 
 (defun %userscript-metadata (source)
   "Alist of (KEY . VALUE) from SOURCE's ==UserScript== block, in order."
@@ -23,10 +21,7 @@ The first is writable; the second ships with this configuration.")
                    (push (cons (aref groups 0) (str:trim (aref groups 1))) metadata)))))))))
 
 (defun %userscript-pattern-regex (pattern)
-  "Anchored regex for an @include/@match/@exclude PATTERN.
-
-`/regex/' is used as is.  Otherwise `*' matches anything, and a `*.' right
-after the scheme also matches the bare domain, as @match specifies."
+  "Anchored regex for an @include/@match/@exclude PATTERN."
   (if (and (> (length pattern) 1)
            (str:starts-with-p "/" pattern)
            (str:ends-with-p "/" pattern))

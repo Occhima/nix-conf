@@ -4,10 +4,7 @@
   "mpv executable; paths.lisp points it at the Nix store.")
 
 (defun %hint-links (buffer prompt function &key (multiple t))
-  "Hint links, then call FUNCTION on each chosen link's URL and text.
-
-With MULTIPLE, several links can be marked; FUNCTION then gets all of them
-as one list of (URL . TEXT), which is what a playlist or a batch wants."
+  "Hint links, then call FUNCTION on each chosen link's URL and text."
   (nyxt/mode/hint:query-hints
    buffer
    prompt
