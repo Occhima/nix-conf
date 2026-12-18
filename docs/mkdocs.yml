@@ -1,8 +1,7 @@
-site_name: NixOS Configuration
-site_description: Documentation for occhima's NixOS configuration
+site_name: nix-conf
 site_author: occhima
 
-repo_url: https://github.com/occhima/nixos
+repo_url: https://github.com/Occhima/nix-conf
 edit_uri: edit/main/
 
 theme:
@@ -59,8 +58,8 @@ nav:
       - Adding a User: guides/adding-user.md
       - Development Workflow: guides/development.md
   - Modules:
-      - NixOS Aspects: modules/nixos/index.md
-      - Home Manager Aspects: modules/home-manager/index.md
+      - NixOS: modules/nixos/index.md
+      - Home Manager: modules/home-manager/index.md
 
 extra:
   social:

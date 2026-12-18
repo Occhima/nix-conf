@@ -1,61 +1,46 @@
-# Adding a New Host
+# Adding a host
 
-A host is a Den aspect in `modules/den/aspects/hosts/<name>/<name>.nix`
-plus an inventory entry. Plain feature modules stay untouched.
+1. Add it to `modules/den/hosts.nix`:
 
-## 1. Declare the host
+   ```nix
+   den.hosts.x86_64-linux.myhost.users.occhima = { };
+   ```
 
-`modules/den/hosts.nix`:
+   For WSL, also set `wsl.enable = true;` and include the `wsl` aspect.
 
-```nix
-den.hosts.x86_64-linux.myhost.users.occhima = { };
-```
+2. Create `modules/den/aspects/hosts/myhost/myhost.nix`:
 
-## 2. Create the host aspect
+   ```nix
+   { den, nixos, ... }:
+   {
+     den.aspects.myhost = {
+       includes = [
+         den.aspects.workstation
+         den.aspects.laptop
+       ]
+       ++ (map nixos [
+         "cpu-intel"
+         "gpu-nvidia"
+         "login-greetd"
+         "disko-myhost"
+       ]);
+       nixos = {
+         # monitors, boot device, other host data
+       };
+     };
+   }
+   ```
 
-`modules/den/aspects/hosts/myhost/myhost.nix`:
+   Den uses the inventory name as the hostname.
 
-```nix
-{ config, den, ... }:
-{
-  den.aspects.myhost = {
-    includes = with den.aspects; [ workstation laptop ]; # or gaming-workstation / system-base + wsl
-    nixos = {
-      imports = with config.flake.modules.nixos; [
-        cpu-amd          # or cpu-intel
-        gpu-nvidia       # or gpu-amd / gpu-intel
-        login-greetd     # or login-regreet / login-silentsddm
-        disko-myhost     # if it has a disko layout (see below)
-      ];
-      # hostname comes from the den.hosts entry (hostname battery)
-      # genuine host data only: monitors, boot device, etc.
-    };
-  };
-}
-```
+3. Disko, if you need it: copy one of the layouts in `modules/flake/disko/`.
+   It exports `diskoConfigurations.myhost` and the `disko-myhost` module.
 
-Den generates `nixosConfigurations.myhost`; import-tree discovers the file.
+4. Secrets: put the SSH host public key in
+   `modules/den/aspects/hosts/myhost/host.pub` and run `just rekey`.
 
-For a WSL host, declare `myhost.wsl.enable = true;` in the inventory (Den
-imports NixOS-WSL and the `primary-user` battery sets `wsl.defaultUser`)
-and include the `wsl` aspect.
+5. `git add` the new files, then build:
 
-## 3. Disko (optional)
-
-Add `modules/flake/disko/myhost.nix` following the existing layouts. It
-contributes `flake.diskoConfigurations.myhost` (for
-`disko --flake .#myhost`) and the `disko-myhost` module the host imports.
-
-## 4. Secrets (optional)
-
-1. Put the host's SSH host public key at
-   `modules/den/aspects/hosts/myhost/host.pub`.
-   That's it: `modules/den/integrations/agenix-rekey.nix` sets
-   `age.rekey.hostPubkey` and registers every host with a `host.pub`
-   (`workstation` already includes `agenix`).
-
-## 5. Build
-
-```bash
-nix build .#nixosConfigurations.myhost.config.system.build.toplevel
-```
+   ```bash
+   nix build .#nixosConfigurations.myhost.config.system.build.toplevel
+   ```

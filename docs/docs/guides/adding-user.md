@@ -1,45 +1,15 @@
-# Adding a New User
+# Adding a user
 
-A user is one Den aspect in `modules/den/aspects/users/<name>.nix`.
+A user is one aspect in `modules/den/aspects/users/<name>.nix`. Copy
+`occhima.nix` and trim it. It has three parts:
 
-## 1. User aspect
+- `user`: the NixOS account (password, keys, groups).
+- `homeManager`: home modules and identity.
+- `includes`: groupings from `modules/den/aspects/home.nix` (`shell`,
+  `editors`, `desktop`, ...).
 
-`modules/den/aspects/users/alice.nix`:
+Then add `users.<name> = { };` to a host in `modules/den/hosts.nix`.
 
-```nix
-{ config, den, ... }:
-{
-  den.aspects.alice = {
-    nixos =
-      { pkgs, ... }:
-      {
-        users.users.alice = {
-          isNormalUser = true;
-          initialPassword = "changeme";
-          shell = pkgs.zsh;
-          extraGroups = [ "wheel" ];
-        };
-      };
-
-    homeManager = {
-      imports = with config.flake.modules.homeManager; [ web dev ];
-      home.username = "alice";
-      home.homeDirectory = "/home/alice";
-    };
-
-    # grouping aspects from modules/den/aspects/home.nix
-    includes = with den.aspects; [ home-base shell editors ];
-  };
-}
-```
-
-## 2. Use it
-
-Add `users.alice = { };` to a host in `modules/den/hosts.nix`.
-
-## 3. Standalone Home Manager (optional)
-
-Add `den.homes.x86_64-linux.alice` in `modules/den/hosts.nix` to
-publish `homeConfigurations.alice` for non-NixOS machines. Do **not**
-fabricate an `osConfig`; modules needing host facts must declare
-`osConfig ? { }`.
+For a standalone Home Manager config, add `den.homes.x86_64-linux.<name>`
+in the same file. Modules that read host facts take `osConfig ? { }`, so they
+also evaluate when there is no host.
