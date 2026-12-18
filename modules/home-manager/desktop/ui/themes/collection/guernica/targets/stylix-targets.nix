@@ -8,6 +8,7 @@
       qutebrowser.enable = false;
       spicetify.enable = false;
       zen-browser.enable = false;
+      river.enable = false;
       waybar = {
         enable = false;
         addCss = false;
