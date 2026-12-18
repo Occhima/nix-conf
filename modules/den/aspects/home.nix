@@ -22,6 +22,7 @@ in
       podman = "podman-host";
       niri = "display-niri";
       opensky = "desktop-a11y";
+      computer-use-linux = "desktop-a11y";
     })
     {
       pentesting = {
@@ -136,7 +137,7 @@ in
           hyprland
           flatpak
           guernica
-          opensky
+          computer-use-linux
         ]);
     }
   ];
