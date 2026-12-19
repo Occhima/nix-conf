@@ -1,7 +1,7 @@
 # nix-conf
 
-My NixOS and Home Manager config. One flake for my laptop, two desktops, a WSL
-box, an installer ISO and my phone.
+My NixOS and Home Manager config. One flake for my laptop, two desktops,
+a GPU server, a WSL box, an installer ISO and my phone.
 
 ![desktop](docs/screenshots/desktop.webp)
 
@@ -89,11 +89,13 @@ Inputs are declared in the module that uses them
 | `aerodynamic`  | laptop, Intel + NVIDIA, greetd                     |
 | `beyond`       | desktop, AMD + NVIDIA, SDDM, Steam                 |
 | `steammachine` | desktop, AMD + NVIDIA, ReGreet, Steam, pentest box |
+| `motherboard`  | headless RTX server, Ollama over SSH               |
 | `crescendoll`  | WSL                                                |
 | `voyager`      | installer ISO                                      |
 | `phone`        | nix-on-droid, shares the Home Manager aspects      |
 
-The workstations use disko and impermanence.
+The workstations use disko and impermanence. For the server, see the
+[motherboard installation and SSH guide](docs/docs/guides/motherboard.md).
 
 ## Usage
 

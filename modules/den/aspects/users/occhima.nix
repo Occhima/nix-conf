@@ -6,8 +6,20 @@
 }:
 let
   inherit (config.flake.lib.custom) ifTheyExist;
+  sshKeys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM/N9m28W8c9Fs9InErjlNRXCwPe1CR9HafzqjTcSis9"
+  ];
 in
 {
+  den.aspects.occhima-server = {
+    includes = [ den.batteries.define-user ];
+    user = {
+      openssh.authorizedKeys.keys = sshKeys;
+      extraGroups = [ "wheel" ];
+      hashedPasswordFile = "/var/lib/nixos/occhima.hash";
+    };
+  };
+
   den.aspects.occhima = {
     user =
       { osConfig, ... }:
@@ -15,9 +27,7 @@ in
         initialPassword = "changeme";
         linger = true;
 
-        openssh.authorizedKeys.keys = [
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM/N9m28W8c9Fs9InErjlNRXCwPe1CR9HafzqjTcSis9"
-        ];
+        openssh.authorizedKeys.keys = sshKeys;
         extraGroups = ifTheyExist osConfig [
           "systemd-journal"
           "audio"

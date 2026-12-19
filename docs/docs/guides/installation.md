@@ -2,7 +2,10 @@
 
 From the `voyager` ISO or any NixOS installer with flakes enabled.
 
-## Hosts with a disko layout
+For `motherboard`, use the [server installer](motherboard.md). It selects the
+disk by ID and provisions the local admin password.
+
+## Workstations with a disko layout
 
 The layouts are in `modules/flake/disko/<host>.nix`. Check the disk device
 there first. This wipes the disk.

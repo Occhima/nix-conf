@@ -59,6 +59,8 @@ in
                   fsType = "tmpfs";
                 };
               };
+              # NixOS test VMs have no internet connection for model downloads.
+              services.ollama.loadModels = lib.mkIf host.config.services.ollama.enable (lib.mkForce [ ]);
               boot.consoleLogLevel = lib.mkForce 7;
               systemd.settings.Manager = {
                 DefaultTimeoutStartSec = lib.mkForce 300;
@@ -78,6 +80,11 @@ in
               ${lib.concatMapStrings (user: ''
                 machine.wait_for_unit("home-manager-${user}.service")
               '') (lib.attrNames (host.config.home-manager.users or { }))}
+              ${lib.optionalString host.config.services.ollama.enable ''
+                machine.wait_for_unit("sshd.service")
+                machine.wait_for_unit("ollama.service")
+                machine.wait_until_succeeds("curl -fsS http://127.0.0.1:11434/api/version")
+              ''}
               failed = machine.succeed("systemctl list-units --failed --plain --no-legend")
               assert failed == "", f"failed units:\n{failed}"
             '';

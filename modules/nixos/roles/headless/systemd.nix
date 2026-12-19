@@ -3,15 +3,15 @@
     systemd = {
       enableEmergencyMode = false;
 
-      watchdog = {
-        runtimeTime = "20s";
-        rebootTime = "30s";
+      settings.Manager = {
+        RuntimeWatchdogSec = "20s";
+        RebootWatchdogSec = "30s";
       };
 
-      sleep.extraConfig = ''
-        AllowSuspend=no
-        AllowHibernation=no
-      '';
+      sleep.settings.Sleep = {
+        AllowSuspend = false;
+        AllowHibernation = false;
+      };
     };
   };
 }

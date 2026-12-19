@@ -293,6 +293,71 @@ in
     expected = true;
   };
 
+  "motherboard runs CUDA inference without a desktop" = {
+    expr =
+      let
+        host = self.nixosConfigurations.motherboard;
+        c = host.config;
+      in
+      !(isGraphical "motherboard")
+      && !(elem "motherboard" homeHosts)
+      && !c.services.xserver.enable
+      && c.hardware.nvidia.enabled
+      && c.hardware.nvidia.open
+      && c.services.ollama.enable
+      && c.services.ollama.package == host.pkgs.ollama-cuda
+      && c.services.ollama.loadModels != [ ]
+      && c.services.ollama.environmentVariables.OLLAMA_NO_CLOUD == "1";
+    expected = true;
+  };
+
+  "motherboard accepts SSH but keeps Ollama on loopback" = {
+    expr =
+      let
+        c = hostConfig "motherboard";
+        inherit (c.services) openssh ollama;
+        inherit (openssh) settings;
+      in
+      c.networking.firewall.enable
+      && unique c.networking.firewall.allowedTCPPorts == [ 22 ]
+      && openssh.enable
+      && settings.AllowUsers == [ "occhima" ]
+      && settings.AuthenticationMethods == "publickey"
+      && settings.AllowTcpForwarding == "local"
+      && settings.PermitOpen == "127.0.0.1:11434"
+      && settings.GatewayPorts == "no"
+      && ollama.host == "127.0.0.1"
+      && ollama.port == 11434
+      && !ollama.openFirewall;
+    expected = true;
+  };
+
+  "motherboard gets its admin password from the installer" = {
+    expr =
+      let
+        c = hostConfig "motherboard";
+        admin = c.users.users.occhima;
+      in
+      admin.isNormalUser
+      && elem "wheel" admin.extraGroups
+      && admin.openssh.authorizedKeys.keys != [ ]
+      && admin.initialPassword == null
+      && admin.hashedPasswordFile != null
+      && c.security.sudo.wheelNeedsPassword;
+    expected = true;
+  };
+
+  "motherboard boots by partition label independently of the installer disk path" = {
+    expr =
+      let
+        c = hostConfig "motherboard";
+      in
+      c.boot.loader.systemd-boot.enable
+      && c.fileSystems."/".device == "/dev/disk/by-partlabel/motherboard-root"
+      && c.fileSystems."/boot".device == "/dev/disk/by-partlabel/motherboard-esp";
+    expected = true;
+  };
+
   "the dev shell points nh at this flake" = {
     expr =
       let

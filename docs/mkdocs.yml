@@ -54,6 +54,7 @@ nav:
   - Home: index.md
   - Guides:
       - Installation: guides/installation.md
+      - GPU server: guides/motherboard.md
       - Adding a Host: guides/adding-host.md
       - Adding a User: guides/adding-user.md
       - Development Workflow: guides/development.md
