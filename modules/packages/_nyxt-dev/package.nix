@@ -23,13 +23,14 @@
   gsettings-desktop-schemas,
   libfixposix,
   libffi,
+  libghostty-vt,
   openssl,
   sqlite,
   enchant,
   xdg-utils,
 }:
 let
-  depsHash = "sha256-U3FSgn4/3lkO57VjM2z6epOHc6IQv0Bz3uUKx7/LrFI=";
+  depsHash = "sha256-3bfQU+26tBzYkMhy+i7k4MibauZUKoSLn+SrrW+Xy2Y=";
 
   ocicl = stdenvNoCC.mkDerivation {
     name = "nyxt-dev-ocicl-${src.shortRev}";
@@ -115,6 +116,7 @@ stdenv.mkDerivation {
       sqlite
       libfixposix
       libffi
+      libghostty-vt
       enchant
       libGL
       libx11

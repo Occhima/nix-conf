@@ -1355,11 +1355,11 @@
     "nyxt-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797486591,
-        "narHash": "sha256-qh/+wIKEVG6qcAKXpv+GdlZ2U4yhYSe4qmKHXJodAek=",
+        "lastModified": 1797633628,
+        "narHash": "sha256-tkmv9bLwZV+c3dUSKVqCW1iWwQmdUV35TnqStHGa/qI=",
         "owner": "atlas-engineer",
         "repo": "nyxt",
-        "rev": "ceb98496cc8212a41d584aecfe5d28ba10af62cc",
+        "rev": "720ee384c4d3750d432c8f7eedb4d601c10b98a6",
         "type": "github"
       },
       "original": {
