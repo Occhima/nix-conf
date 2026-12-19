@@ -74,12 +74,60 @@ let
   contentTypesOf = h: unique (layoutValues "type" self.diskoConfigurations.${h});
 in
 {
-  # `nix flake check` already evaluates every nixosConfigurations toplevel (and
-  # with it the home-manager activation packages), homeConfigurations and
-  # packages, so those "does it produce a drvPath" assertions lived here twice.
-  # `system.build.isoImage` is the one build off that path.
   "installer hosts evaluate their ISO image drvPath" = {
     expr = all (h: isDrvPath (hostConfig h).system.build.isoImage.drvPath) installerHosts;
+    expected = true;
+  };
+
+  "shell tools are exported individually and enabled for occhima" = {
+    expr =
+      filter (name: !(self.modules.homeManager ? ${name}) || any (h: !h.programs.${name}.enable) homes)
+        [
+          "bat"
+          "eza"
+          "fzf"
+          "jq"
+          "pandoc"
+          "ripgrep"
+          "atuin"
+          "direnv"
+          "navi"
+          "nix-your-shell"
+          "pay-respects"
+          "zoxide"
+          "gh"
+          "git"
+          "jujutsu"
+          "lazygit"
+        ];
+    expected = [ ];
+  };
+
+  "Git and Jujutsu share the configured email address" = {
+    expr = all (
+      home:
+      let
+        inherit (home.programs) git jujutsu;
+        email = home.accounts.email.accounts.usp.address;
+      in
+      git.settings.user.email == email && jujutsu.settings.user.email == email
+    ) homes;
+    expected = true;
+  };
+
+  "standalone Guernica renders the Polykai palette through Stylix" = {
+    expr = lib.getAttrs (attrNames self.lib.guernica.colors) standaloneHome.lib.stylix.colors.withHashtag;
+    expected = self.lib.guernica.colors;
+  };
+
+  "Guernica still detects Zellij and OpenCode on desktops" = {
+    expr = all (
+      h:
+      let
+        inherit ((homeOf h).programs) zellij opencode;
+      in
+      zellij.settings.copy_command == "wl-copy" && opencode.themes ? guernica
+    ) (filter isGraphical homeHosts);
     expected = true;
   };
 

@@ -1,14 +1,11 @@
 { config, ... }:
 let
-  flakePkgs = config.flake.packages;
   inherit (config.flake.lib.custom) aiAssets;
 in
 {
   flake.modules.homeManager.jcode =
-    { pkgs, ... }:
+    { pkgs, self', ... }:
     let
-      pkg = flakePkgs.${pkgs.stdenv.hostPlatform.system}.jcode;
-
       tomlFormat = pkgs.formats.toml { };
 
       settings = {
@@ -172,7 +169,7 @@ in
     in
     {
       config = {
-        home.packages = [ pkg ];
+        home.packages = [ self'.packages.jcode ];
 
         home.file = {
           ".jcode/config.toml".source = configFile;

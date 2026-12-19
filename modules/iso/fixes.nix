@@ -1,4 +1,7 @@
-{ inputs, ... }: {
+{ config, inputs, ... }:
+{
+  flake.modules.nixos.iso.imports = [ config.flake.modules.nixos.iso-fixes ];
+
   flake.modules.nixos.iso-fixes = {
     # We don't want to alter the iso image itself so we prevent rebuilds
     system.switch.enable = false;
@@ -13,7 +16,6 @@
       }
     ];
 
-    # fix annoying warnings
     environment.etc = {
       "nix/flake-channels/nixpkgs".source = inputs.nixpkgs;
 

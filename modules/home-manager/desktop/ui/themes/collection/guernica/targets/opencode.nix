@@ -1,27 +1,14 @@
+{ config, ... }:
+let
+  inherit (config.flake.lib.custom) themeLib;
+in
 {
   flake.modules.homeManager.themes-guernica-opencode =
     { config, lib, ... }:
     let
       c = config.lib.stylix.colors;
       color = x: "#${x}";
-      mix =
-        a: b: weight:
-        "#"
-        +
-          lib.concatMapStrings
-            (
-              offset:
-              let
-                channel = value: lib.fromHexString (builtins.substring offset 2 value);
-                value = (channel a * weight + channel b * (8 - weight)) / 8;
-              in
-              lib.fixedWidthString 2 "0" (lib.toHexString value)
-            )
-            [
-              0
-              2
-              4
-            ];
+      mix = themeLib.mixColors 8;
       scale = x: {
         "100" = mix c.base07 x 4;
         "200" = color x;

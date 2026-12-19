@@ -30,30 +30,13 @@ in
         provides.to-users.homeManager.imports = [ config.flake.modules.homeManager.pentesting ];
       };
 
-      cli-core.includes = map hm [
-        "bat"
-        "eza"
-        "fzf"
-        "ripgrep"
-        "jq"
-        "pandoc"
-      ];
+      cli-core.includes = [ (hm "cli-core") ];
+      cli-shell.includes = [ (hm "cli-shell") ];
       cli-git.includes = map hm [
-        "gh"
-        # "gitbutler"
-        "lazygit"
-        "jujutsu"
-        "git"
+        "cli-git"
         "email"
       ];
-      cli-shell.includes = map hm [
-        "atuin"
-        "zoxide"
-        "direnv"
-        "nix-your-shell"
-        "navi"
-        "pay-respects"
-      ];
+
       cli-tui.includes = map hm [
         "yazi"
         "fastfetch"
@@ -119,7 +102,6 @@ in
         (map hm [
           "desktop-notifications"
           "discord" # vesktop wraps EOL electron; re-enable once nixpkgs bumps electron
-          # grimblast
           "flameshot"
           "chess"
           "browser-nyxt"

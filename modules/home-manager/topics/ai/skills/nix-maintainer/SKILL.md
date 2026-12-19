@@ -9,7 +9,7 @@ Use for: adding packages, writing modules, updating configurations in this flake
 
 ## Repository conventions
 
-- Packages: `modules/packages/_<name>/package.nix` (underscore = not discovered), exposed via the sibling `modules/packages/<name>.nix` (`perSystem.packages`)
+- Put packages in `modules/packages/_<name>/package.nix`. Register plain `callPackage` outputs in `modules/packages/packages.nix`. Keep custom wiring in a dedicated flake module.
 - Home Manager modules: `modules/home-manager/shells/cli/<tool>.nix`
 - AI profile: `modules/home-manager/topics/ai/ai.nix`
 - Skills: `modules/home-manager/topics/ai/skills/<name>/SKILL.md`

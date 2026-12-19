@@ -1,4 +1,7 @@
+{ config, ... }:
 {
+  flake.modules.nixos.iso.imports = [ config.flake.modules.nixos.iso-nix ];
+
   flake.modules.nixos.iso-nix = { config, ... }: {
     nix = {
       channel.enable = false;

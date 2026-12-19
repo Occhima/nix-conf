@@ -9,7 +9,5 @@ in
     nixos.age.rekey.hostPubkey = builtins.readFile (pubkeyOf name);
   });
 
-  perSystem.agenix-rekey.nixosConfigurations = lib.genAttrs rekeyed (
-    name: config.flake.nixosConfigurations.${name}
-  );
+  perSystem.agenix-rekey.nixosConfigurations = lib.getAttrs rekeyed config.flake.nixosConfigurations;
 }

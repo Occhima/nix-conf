@@ -1,4 +1,7 @@
+{ config, ... }:
 {
+  flake.modules.nixos.environment.imports = [ config.flake.modules.nixos.environment-console ];
+
   flake.modules.nixos.environment-console =
     {
       lib,

@@ -1,7 +1,3 @@
-{ config, ... }:
-let
-  flakePkgs = config.flake.packages;
-in
 {
   flake.modules.nixos.desktop-a11y = {
     services.gnome.at-spi2-core.enable = true;
@@ -11,12 +7,12 @@ in
     {
       config,
       lib,
-      pkgs,
+      self',
       ...
     }:
     let
       inherit (lib) getExe;
-      computer-use-linux = flakePkgs.${pkgs.stdenv.hostPlatform.system}.computer-use-linux;
+      inherit (self'.packages) computer-use-linux;
       bin = getExe computer-use-linux;
       plugin = "computer-use-linux@computer-use-linux";
       marketplace = "${computer-use-linux.src}";

@@ -4,26 +4,20 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  flake.modules.homeManager.caelestia-dock =
-    { pkgs, ... }:
-    let
-      system = pkgs.stdenv.hostPlatform.system;
-      shellPkg = inputs.caelestia-shell.packages.${system}.default;
-    in
-    {
-      # Guernica styling for caelestia contributes to this same module from
-      # the theme's targets/caelestia.nix, so it only applies when the dock is imported.
-      imports = [ inputs.caelestia-shell.homeManagerModules.default ];
+  flake.modules.homeManager.caelestia-dock = { inputs', ... }: {
+    # Guernica styling for caelestia contributes to this same module from
+    # the theme's targets/caelestia.nix, so it only applies when the dock is imported.
+    imports = [ inputs.caelestia-shell.homeManagerModules.default ];
 
-      programs.caelestia = {
+    programs.caelestia = {
+      enable = true;
+      package = inputs'.caelestia-shell.packages.default;
+      systemd = {
         enable = true;
-        package = shellPkg;
-        systemd = {
-          enable = true;
-          target = "graphical-session.target";
-        };
-
-        cli.enable = true;
+        target = "graphical-session.target";
       };
+
+      cli.enable = true;
     };
+  };
 }

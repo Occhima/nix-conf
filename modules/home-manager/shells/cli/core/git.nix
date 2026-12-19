@@ -1,4 +1,7 @@
+{ config, ... }:
 {
+  flake.modules.homeManager.cli-git.imports = [ config.flake.modules.homeManager.git ];
+
   flake.modules.homeManager.git =
     {
       pkgs,
@@ -28,7 +31,7 @@
             };
 
             diff = {
-              algorithm = "histogram"; # better diff algorithm
+              algorithm = "histogram";
               colorMoved = "default";
             };
 

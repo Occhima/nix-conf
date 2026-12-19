@@ -1,17 +1,18 @@
-# SDDM + Silent theme (github.com/uiriansan/SilentSDDM), retinted with the
-# polykai palette from the guernica home theme:
-# modules/home-manager/desktop/ui/themes/collection/guernica/colors.nix
-{ inputs, ... }:
+{ config, inputs, ... }:
 let
-  polykai = {
-    bg = "#141818"; # base00
-    bg-light = "#1e2424"; # base01
-    border = "#3c4848"; # base02
-    muted = "#909090"; # base03
-    fg = "#f8f8f8"; # base05
-    accent = "#c080ff"; # base0C purple
-    warn = "#ffb000"; # base08
-    err = "#ff0060"; # base0E
+  inherit (config.flake.lib.guernica) assets colors;
+  screen = {
+    # SilentSDDM copies backgrounds under their original file names.
+    background = builtins.baseNameOf (toString assets.wallpaper);
+    blur = 16;
+    brightness = -0.15;
+  };
+  menuButton = {
+    background-color = colors.base00;
+    background-opacity = 0.85;
+    content-color = colors.base05;
+    active-background-color = colors.base0C;
+    active-content-color = colors.base00;
   };
 in
 {
@@ -20,108 +21,72 @@ in
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  flake.modules.nixos.login-silentsddm =
-    { ... }:
-    let
-      # The same wallpaper the guernica desktop theme uses.
-      wallpaper = ../../../home-manager/desktop/ui/themes/collection/guernica/assets/wallpapers/guernica.jpg;
-    in
-    {
-      imports = [ inputs.silentSDDM.nixosModules.default ];
+  flake.modules.nixos.login-silentsddm = {
+    imports = [ inputs.silentSDDM.nixosModules.default ];
 
-      config.programs.silentSDDM = {
-        enable = true;
-        theme = "default";
-        # SilentSDDM copies each background under its file's basename, so the
-        # settings below must reference "guernica.jpg", not the attr name.
-        backgrounds.guernica = wallpaper;
+    programs.silentSDDM = {
+      enable = true;
+      theme = "default";
+      backgrounds.guernica = assets.wallpaper;
 
-        # ponytail: only the visible surfaces are tinted; add more sections
-        # from the docs (200+ options) if something still looks stock.
-        settings = {
-          "LoginScreen" = {
-            background = "guernica.jpg";
-            blur = 16;
-            brightness = -0.15;
-          };
-          "LockScreen" = {
-            background = "guernica.jpg";
-            blur = 16;
-            brightness = -0.15;
-          };
-          "LoginScreen.LoginArea.Avatar" = {
-            active-border-color = polykai.accent;
-            inactive-border-color = polykai.border;
-          };
-          "LoginScreen.LoginArea.Username".color = polykai.fg;
-          "LoginScreen.LoginArea.PasswordInput" = {
-            content-color = polykai.fg;
-            background-color = polykai.bg;
-            background-opacity = 0.85;
-            border-color = polykai.border;
-            border-radius-left = 12;
-            border-radius-right = 12;
-            width = 280;
-          };
-          "LoginScreen.LoginArea.LoginButton" = {
-            background-color = polykai.bg;
-            background-opacity = 0.85;
-            active-background-color = polykai.accent;
-            active-background-opacity = 0.9;
-            content-color = polykai.fg;
-            active-content-color = polykai.bg;
-            border-color = polykai.border;
-            border-radius-left = 12;
-            border-radius-right = 12;
-          };
-          "LoginScreen.LoginArea.WarningMessage" = {
-            normal-color = polykai.muted;
-            warning-color = polykai.warn;
-            error-color = polykai.err;
-          };
-          "LoginScreen.MenuArea.Popups" = {
-            background-color = polykai.bg;
-            background-opacity = 0.9;
-            content-color = polykai.fg;
-            active-option-background-color = polykai.accent;
-            active-option-background-opacity = 1.0;
-            active-content-color = polykai.bg;
-            border-color = polykai.border;
-            border-size = 1;
-          };
-          "LoginScreen.MenuArea.Session" = {
-            background-color = polykai.bg;
-            background-opacity = 0.85;
-            content-color = polykai.fg;
-            active-background-color = polykai.accent;
-            active-content-color = polykai.bg;
-          };
-          "LoginScreen.MenuArea.Power" = {
-            background-color = polykai.bg;
-            background-opacity = 0.85;
-            content-color = polykai.fg;
-            active-background-color = polykai.accent;
-            active-content-color = polykai.bg;
-          };
-          "LoginScreen.MenuArea.Keyboard" = {
-            background-color = polykai.bg;
-            background-opacity = 0.85;
-            content-color = polykai.fg;
-            active-background-color = polykai.accent;
-            active-content-color = polykai.bg;
-          };
-          "LoginScreen.VirtualKeyboard" = {
-            background-color = polykai.bg;
-            background-opacity = 0.9;
-            key-color = polykai.bg-light;
-            key-opacity = 0.9;
-            key-content-color = polykai.fg;
-            key-active-background-color = polykai.accent;
-            selection-background-color = polykai.accent;
-            primary-color = polykai.bg;
-            border-color = polykai.border;
-          };
+      settings = {
+        LoginScreen = screen;
+        LockScreen = screen;
+        "LoginScreen.LoginArea.Avatar" = {
+          active-border-color = colors.base0C;
+          inactive-border-color = colors.base02;
+        };
+        "LoginScreen.LoginArea.Username".color = colors.base05;
+        "LoginScreen.LoginArea.PasswordInput" = {
+          content-color = colors.base05;
+          background-color = colors.base00;
+          background-opacity = 0.85;
+          border-color = colors.base02;
+          border-radius-left = 12;
+          border-radius-right = 12;
+          width = 280;
+        };
+        "LoginScreen.LoginArea.LoginButton" = {
+          background-color = colors.base00;
+          background-opacity = 0.85;
+          active-background-color = colors.base0C;
+          active-background-opacity = 0.9;
+          content-color = colors.base05;
+          active-content-color = colors.base00;
+          border-color = colors.base02;
+          border-radius-left = 12;
+          border-radius-right = 12;
+        };
+        "LoginScreen.LoginArea.WarningMessage" = {
+          normal-color = colors.base03;
+          warning-color = colors.base08;
+          error-color = colors.base0E;
+        };
+        "LoginScreen.MenuArea.Popups" = {
+          background-color = colors.base00;
+          background-opacity = 0.9;
+          content-color = colors.base05;
+          active-option-background-color = colors.base0C;
+          active-option-background-opacity = 1.0;
+          active-content-color = colors.base00;
+          border-color = colors.base02;
+          border-size = 1;
+        };
+        "LoginScreen.MenuArea.Session" = menuButton;
+        "LoginScreen.MenuArea.Power" = menuButton;
+        "LoginScreen.MenuArea.Keyboard" = menuButton;
+        "LoginScreen.VirtualKeyboard" = {
+          background-color = colors.base00;
+          background-opacity = 0.9;
+          key-color = colors.base01;
+          key-opacity = 0.9;
+          key-content-color = colors.base05;
+          key-active-background-color = colors.base0C;
+          selection-background-color = colors.base0C;
+          primary-color = colors.base00;
+          border-color = colors.base02;
         };
       };
     };
+  };
 }

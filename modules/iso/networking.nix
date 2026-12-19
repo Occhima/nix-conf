@@ -1,4 +1,7 @@
+{ config, ... }:
 {
+  flake.modules.nixos.iso.imports = [ config.flake.modules.nixos.iso-networking ];
+
   flake.modules.nixos.iso-networking =
     {
       lib,

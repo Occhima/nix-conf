@@ -1,4 +1,7 @@
+{ config, ... }:
 {
+  flake.modules.homeManager.cli-git.imports = [ config.flake.modules.homeManager.gh ];
+
   flake.modules.homeManager.gh = { pkgs, ... }: {
     config = {
       programs.gh = {

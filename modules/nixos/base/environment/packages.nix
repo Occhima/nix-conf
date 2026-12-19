@@ -1,22 +1,14 @@
 { config, ... }:
-let
-  flakePkgs = config.flake.packages;
-in
 {
-  flake.modules.nixos.environment-packages =
-    { pkgs, ... }:
-    let
-      inherit (flakePkgs.${pkgs.stdenv.hostPlatform.system}) install-tools;
-    in
-    {
-      programs = {
-        git.enable = true;
-        vim.enable = true;
-        zsh.enable = true;
-      };
+  flake.modules.nixos.environment.imports = [ config.flake.modules.nixos.environment-packages ];
 
-      environment.systemPackages = [
-        install-tools
-      ];
+  flake.modules.nixos.environment-packages = { self', ... }: {
+    programs = {
+      git.enable = true;
+      vim.enable = true;
+      zsh.enable = true;
     };
+
+    environment.systemPackages = [ self'.packages.install-tools ];
+  };
 }

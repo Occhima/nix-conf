@@ -10,15 +10,12 @@
   ];
 
   flake.modules.homeManager.spotify =
-    { pkgs, ... }:
+    { inputs', ... }:
     let
-      inherit (inputs) spicetify-nix;
-
-      # TODO: Should I inject the system here using extraSpecialArgs?
-      spicePkgs = spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+      spicePkgs = inputs'.spicetify-nix.legacyPackages;
     in
     {
-      imports = [ spicetify-nix.homeManagerModules.default ];
+      imports = [ inputs.spicetify-nix.homeManagerModules.default ];
 
       config = {
         programs.spicetify = {

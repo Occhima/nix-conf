@@ -10,15 +10,10 @@ let
     let
       suite = import path { inherit lib self; };
     in
-    lib.attrsets.foldlAttrs (
-      acc: testTitle: test:
-      acc // { "test_${suiteTitle}_${testTitle}" = test; }
-    ) { } suite;
-
-  testSuiteFiles = {
-    "helpers" = ./testHelpers.nix;
-    "themeLib" = ./testThemeLib.nix;
-    "outputs" = ./testOutputs.nix;
-  };
+    lib.mapAttrs' (title: test: lib.nameValuePair "test_${suiteTitle}_${title}" test) suite;
 in
-lib.attrsets.mergeAttrsList (lib.attrValues (lib.mapAttrs loadTestSuite testSuiteFiles))
+lib.concatMapAttrs loadTestSuite {
+  helpers = ./testHelpers.nix;
+  themeLib = ./testThemeLib.nix;
+  outputs = ./testOutputs.nix;
+}

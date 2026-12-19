@@ -1,20 +1,20 @@
+{ config, ... }:
 {
-  flake.modules.homeManager.ripgrep = {
-    config = {
-      programs.ripgrep = {
-        enable = true;
-        arguments = [
-          "--smart-case"
-          "--hidden"
-          "--glob=!.git/*"
-        ];
-      };
+  flake.modules.homeManager.cli-core.imports = [ config.flake.modules.homeManager.ripgrep ];
 
-      # Additional aliases
-      home.shellAliases = {
-        rg = "rg --pretty";
-        rgf = "rg --files | rg";
-      };
+  flake.modules.homeManager.ripgrep = {
+    programs.ripgrep = {
+      enable = true;
+      arguments = [
+        "--smart-case"
+        "--hidden"
+        "--glob=!.git/*"
+      ];
+    };
+
+    home.shellAliases = {
+      rg = "rg --pretty";
+      rgf = "rg --files | rg";
     };
   };
 }

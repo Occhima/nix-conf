@@ -3,8 +3,6 @@ let
   hm = config.flake.modules.homeManager;
 in
 {
-  # Guernica shell integration shared by its named Quickshell variants. It is
-  # intentionally separate from the generic Quickshell runtime.
   flake.modules.homeManager.themes-guernica-quickshell-common =
     {
       config,
@@ -89,32 +87,38 @@ in
       lib.guernicaQuickshell.themedConfig =
         variant: extraSubstitutions:
         let
-          palette = {
-            "#141818" = "base00";
-            "#1e2424" = "base01";
-            "#3c4848" = "base02";
-            "#f8f8f8" = "base05";
-            "#909090" = "base03";
-            "#40c4ff" = "base0D";
-            "#ffb000" = "base08";
-            "#a0ff20" = "base0A";
-            "#ff0060" = "base0E";
-            "#c080ff" = "base0C";
-            "#6080ff" = "base09";
-            "#ffe080" = "base0B";
+          # The literals keep both QML variants usable as standalone previews.
+          c = config.lib.stylix.colors.withHashtag;
+          preview = {
+            "#141818" = c.base00;
+            "#1e2424" = c.base01;
+            "#3c4848" = c.base02;
+            "#f8f8f8" = c.base05;
+            "#909090" = c.base03;
+            "#40c4ff" = c.base0D;
+            "#ffb000" = c.base08;
+            "#a0ff20" = c.base0A;
+            "#ff0060" = c.base0E;
+            "#c080ff" = c.base0C;
+            "#6080ff" = c.base09;
+            "#ffe080" = c.base0B;
           };
-          replacements = lib.mapAttrsToList (
-            from: base:
-            "--replace-fail ${lib.escapeShellArg ''"${from}"''} ${lib.escapeShellArg ''"#${config.lib.stylix.colors.${base}}"''}"
-          ) palette;
+          quote = from: to: lib.nameValuePair (builtins.toJSON from) (builtins.toJSON to);
+          replacements = lib.mapAttrs' quote preview // extraSubstitutions;
+          source = builtins.readFile ./configs/${variant}/data/Settings.qml;
+          keys = lib.attrNames replacements;
+          missing = lib.filter (key: !lib.hasInfix key source) keys;
+          # A single pass also handles two colors swapping places.
+          settings = lib.replaceStrings keys (lib.attrValues replacements) source;
         in
+        assert lib.assertMsg (
+          missing == [ ]
+        ) "Guernica ${variant}: Settings.qml is missing ${lib.concatStringsSep ", " missing}";
         pkgs.runCommand "quickshell-guernica-${variant}" { } ''
           mkdir -p "$out"
           cp -RL ${./.}/configs/${variant}/. "$out/"
           chmod -R u+w "$out"
-          substituteInPlace "$out/data/Settings.qml" ${
-            lib.concatStringsSep " " (replacements ++ extraSubstitutions)
-          }
+          cp ${pkgs.writeText "Settings.qml" settings} "$out/data/Settings.qml"
         '';
 
       home.packages = [

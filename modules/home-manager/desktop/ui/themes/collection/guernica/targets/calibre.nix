@@ -4,7 +4,7 @@
     let
       colors = config.lib.stylix.colors;
       fonts = config.stylix.fonts;
-      hex = name: "#${colors.${name}}";
+      inherit (colors) withHashtag;
       rgb =
         name:
         map (c: lib.toInt colors."${name}-rgb-${c}") [
@@ -14,32 +14,32 @@
         ];
     in
     {
-      modules.desktop.apps.calibre.iconColor = hex "base05";
+      modules.desktop.apps.calibre.iconColor = withHashtag.base05;
 
       modules.desktop.apps.calibre.gui = {
         color_palette = "dark";
         dark_palette_name = "guernica";
         dark_palettes.guernica = {
-          Window = hex "base00";
-          Base = hex "base00";
-          AlternateBase = hex "base01";
-          Button = hex "base01";
-          ToolTipBase = hex "base01";
-          Highlight = hex "base02";
-          Accent = hex "base0E";
-          Link = hex "base0D";
-          LinkVisited = hex "base0C";
-          WindowText = hex "base05";
-          Text = hex "base05";
-          ButtonText = hex "base05";
-          ToolTipText = hex "base05";
-          HighlightedText = hex "base05";
-          BrightText = hex "base08";
-          PlaceholderText = hex "base03";
-          "WindowText-disabled" = hex "base03";
-          "Text-disabled" = hex "base03";
-          "ButtonText-disabled" = hex "base03";
-          "HighlightedText-disabled" = hex "base03";
+          Window = withHashtag.base00;
+          Base = withHashtag.base00;
+          AlternateBase = withHashtag.base01;
+          Button = withHashtag.base01;
+          ToolTipBase = withHashtag.base01;
+          Highlight = withHashtag.base02;
+          Accent = withHashtag.base0E;
+          Link = withHashtag.base0D;
+          LinkVisited = withHashtag.base0C;
+          WindowText = withHashtag.base05;
+          Text = withHashtag.base05;
+          ButtonText = withHashtag.base05;
+          ToolTipText = withHashtag.base05;
+          HighlightedText = withHashtag.base05;
+          BrightText = withHashtag.base08;
+          PlaceholderText = withHashtag.base03;
+          "WindowText-disabled" = withHashtag.base03;
+          "Text-disabled" = withHashtag.base03;
+          "ButtonText-disabled" = withHashtag.base03;
+          "HighlightedText-disabled" = withHashtag.base03;
         };
 
         cover_grid_background = {
@@ -63,22 +63,22 @@
       xdg.configFile."calibre/resources/templates/book_details.css".text = ''
         body, td { background-color: transparent; }
         body.horizontal table td.title { white-space: nowrap }
-        a { text-decoration: none; color: ${hex "base0D"}; }
+        a { text-decoration: none; color: ${withHashtag.base0D}; }
         .comments { margin-top: 0; padding-top: 0; text-indent: 0 }
         .comments h3, .comments-heading {
           font-size: larger;
           font-weight: bold;
-          color: ${hex "base0E"};
+          color: ${withHashtag.base0E};
         }
         table.fields { margin-bottom: 0; padding-bottom: 0; }
         table.fields td { vertical-align: top }
         table.fields td.title {
           font-weight: normal;
           font-style: italic;
-          color: ${hex "base03"};
+          color: ${withHashtag.base03};
           text-align: right;
         }
-        .series_name { font-style: italic; color: ${hex "base0B"}; }
+        .series_name { font-style: italic; color: ${withHashtag.base0B}; }
       '';
     };
 }

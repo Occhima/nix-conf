@@ -27,10 +27,7 @@
       "lix"
       "nixpkgs-config"
       "nh"
-      "environment-console"
-      "environment-fonts"
-      "environment-locale"
-      "environment-packages"
+      "environment"
     ]);
 
     workstation.includes =
@@ -77,17 +74,9 @@
     iso-base = {
       includes = [
         den.batteries.hostname
-      ]
-      ++ (map nixos [
-        "iso-boot"
-        "iso-fixes"
-        "iso-image"
-        "iso-networking"
-        "iso-nix"
-        "lix"
-        "iso-programs"
-        "iso-space"
-      ]);
+        (nixos "iso")
+        (nixos "lix")
+      ];
       nixos.imports = [
         (
           { modulesPath, ... }:

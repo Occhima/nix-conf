@@ -1,4 +1,7 @@
+{ config, ... }:
 {
+  flake.modules.homeManager.cli-git.imports = [ config.flake.modules.homeManager.lazygit ];
+
   flake.modules.homeManager.lazygit =
     { lib, ... }:
     {

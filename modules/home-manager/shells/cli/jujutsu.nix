@@ -1,4 +1,7 @@
+{ config, ... }:
 {
+  flake.modules.homeManager.cli-git.imports = [ config.flake.modules.homeManager.jujutsu ];
+
   flake.modules.homeManager.jujutsu = { config, ... }: {
     config = {
       # totally stolen from https://github.com/isabelroses/dotfiles/blob/2dd74ed2316f4afa8b33473339b00daabf38821e/home/robin/packages/cli/jj.nix#L15
@@ -68,7 +71,6 @@
           };
 
           template-aliases = {
-            # custom components
             "format_short_signature(signature)" = "signature.email().local()";
             "format_timestamp(timestamp)" = "timestamp.local().format('%Y%m%d %I:%M %P')";
             "format_custom_commit_header(commit)" = ''
@@ -87,7 +89,6 @@
               )
             '';
 
-            # custom templates
             "custom_log_compact" = ''
               if(root,
                 format_root_commit(self),
@@ -130,8 +131,6 @@
         };
       };
 
-      # Uncomment when update flake.lock
-      # programs.jjui.enable = true;
     };
   };
 }

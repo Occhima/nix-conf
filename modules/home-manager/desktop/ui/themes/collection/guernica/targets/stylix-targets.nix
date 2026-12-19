@@ -1,14 +1,24 @@
+{ lib, ... }:
+let
+  manual = [
+    "emacs"
+    "ghostty"
+    "kitty"
+    "mako"
+    "nixvim"
+    "qutebrowser"
+    "river"
+    "rofi"
+    "spicetify"
+    "zen-browser"
+  ];
+in
 {
-  flake.modules.homeManager.themes-guernica = {
-    stylix.targets = {
-      kitty.enable = false;
-      ghostty.enable = false;
-      rofi.enable = false;
-      mako.enable = false;
-      qutebrowser.enable = false;
-      spicetify.enable = false;
-      zen-browser.enable = false;
-      river.enable = false;
+  flake.modules.homeManager.themes-guernica.stylix.targets =
+    lib.genAttrs manual (_: {
+      enable = false;
+    })
+    // {
       waybar = {
         enable = false;
         addCss = false;
@@ -17,11 +27,16 @@
         enableRightBackColors = false;
       };
 
-      zellij.enable = true;
       foliate = {
         enable = true;
         colors.enable = true;
       };
+      gtk = {
+        enable = true;
+        flatpakSupport.enable = true;
+      };
+      qt.enable = true;
+      vscode.enable = true;
+      zellij.enable = true;
     };
-  };
 }

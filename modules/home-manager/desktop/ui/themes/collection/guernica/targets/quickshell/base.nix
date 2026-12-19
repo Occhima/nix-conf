@@ -3,8 +3,6 @@ let
   hm = config.flake.modules.homeManager;
 in
 {
-  # The original Guernica bar remains available as an explicit variant. It is
-  # no longer smuggled into the generic Quickshell runtime.
   flake.modules.homeManager.themes-guernica-quickshell-base =
     {
       config,
@@ -53,11 +51,10 @@ in
         '';
       };
 
-      themedConfig = config.lib.guernicaQuickshell.themedConfig "base" [
-        "--replace-fail"
-        "'readonly property color notificationSurface: bgColorTranslucent'"
-        "'readonly property color notificationSurface: bgLightTranslucent'"
-      ];
+      themedConfig = config.lib.guernicaQuickshell.themedConfig "base" {
+        "readonly property color notificationSurface: bgColorTranslucent" =
+          "readonly property color notificationSurface: bgLightTranslucent";
+      };
     in
     {
       imports = [ hm.themes-guernica-quickshell-common ];

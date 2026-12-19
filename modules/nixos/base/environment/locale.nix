@@ -1,4 +1,7 @@
+{ config, ... }:
 {
+  flake.modules.nixos.environment.imports = [ config.flake.modules.nixos.environment-locale ];
+
   flake.modules.nixos.environment-locale = { lib, ... }: {
     time = {
       timeZone = "America/Sao_Paulo";

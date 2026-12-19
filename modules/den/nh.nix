@@ -7,6 +7,6 @@ in
   perSystem =
     { pkgs, ... }:
     {
-      packages = removeAttrs (den.lib.nh.denPackages { fromFlake = true; } pkgs) unsupported;
+      packages = removeAttrs (den.lib.nh.denPackages { } pkgs) unsupported;
     };
 }

@@ -1,4 +1,7 @@
-{ self, ... }: {
+{ config, self, ... }:
+{
+  flake.modules.nixos.iso.imports = [ config.flake.modules.nixos.iso-image ];
+
   flake.modules.nixos.iso-image =
     {
       lib,

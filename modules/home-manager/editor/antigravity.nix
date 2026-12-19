@@ -1,13 +1,9 @@
-{ config, ... }:
-let
-  flakePkgs = config.flake.packages;
-in
+{ moduleWithSystem, ... }:
 {
-  flake.modules.homeManager.antigravity = { pkgs, ... }: {
-    config = {
-      home = {
-        packages = [ flakePkgs.${pkgs.stdenv.hostPlatform.system}.antigravity ];
-      };
-    };
-  };
+  flake.modules.homeManager.antigravity = moduleWithSystem (
+    { self', ... }:
+    {
+      home.packages = [ self'.packages.antigravity ];
+    }
+  );
 }

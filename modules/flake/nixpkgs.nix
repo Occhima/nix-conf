@@ -1,17 +1,6 @@
-# Package set used for `perSystem` outputs (packages, apps, dev tooling).
-# NixOS hosts configure their own nixpkgs through the `nixpkgs-config`
-# aspect; this instance only backs the flake-level outputs.
-{
-  config,
-  inputs,
-  ...
-}:
+{ config, ... }:
 {
   perSystem = { system, ... }: {
-    _module.args.pkgs = import inputs.nixpkgs {
-      inherit system;
-      config = config.flake.lib.custom.nixpkgsConfig;
-      overlays = config.nixpkgs.internalOverlays;
-    };
+    _module.args.pkgs = config.flake.lib.custom.mkPkgs { inherit system; };
   };
 }

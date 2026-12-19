@@ -1,4 +1,7 @@
+{ config, ... }:
 {
+  flake.modules.nixos.iso.imports = [ config.flake.modules.nixos.iso-space ];
+
   flake.modules.nixos.iso-space =
     { lib, ... }:
     let

@@ -1,8 +1,10 @@
 # Home Manager modules
 
-Everything under `modules/home-manager/` defines
-`flake.modules.homeManager.<name>`. The groupings are in
-`modules/den/aspects/home.nix`.
+Home Manager modules are exported as `flake.modules.homeManager.<name>`.
+The tools in `cli-core`, `cli-shell` and `cli-git` remain available individually.
+Each file adds its own module to the group's `imports`. Den selects those groups
+in `modules/den/aspects/home.nix` and supplies `email` separately for Git.
+Zellij and OpenCode keep their own aspects so Guernica can detect them.
 
 | Area        | Modules (some of them)                                                                                                                                                |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

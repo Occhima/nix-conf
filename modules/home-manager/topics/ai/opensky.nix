@@ -1,14 +1,9 @@
-{ config, ... }:
-let
-  flakePkgs = config.flake.packages;
-in
 {
   flake.modules.homeManager.opensky =
-    { lib, pkgs, ... }:
+    { lib, self', ... }:
     let
       inherit (lib) getExe;
-      system = pkgs.stdenv.hostPlatform.system;
-      opensky = flakePkgs.${system}.opensky;
+      inherit (self'.packages) opensky;
     in
     {
       home.packages = [ opensky ];

@@ -1,11 +1,6 @@
+{ config, ... }:
 {
-  flake.modules.homeManager.pay-respects = {
-    config = {
-      programs.pay-respects = {
-        enable = true;
-        # alias = "F";
-        # aiIntegration = configuredAiSupport;
-      };
-    };
-  };
+  flake.modules.homeManager.cli-shell.imports = [ config.flake.modules.homeManager.pay-respects ];
+
+  flake.modules.homeManager.pay-respects.programs.pay-respects.enable = true;
 }

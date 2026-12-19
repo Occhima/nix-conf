@@ -16,9 +16,9 @@
      den.aspects.myhost = {
        includes = [
          den.aspects.workstation
-         den.aspects.laptop
        ]
        ++ (map nixos [
+         "laptop"
          "cpu-intel"
          "gpu-nvidia"
          "login-greetd"

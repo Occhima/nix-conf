@@ -149,7 +149,7 @@ in
 
       programs.quickshell = {
         activeConfig = configName;
-        configs.${configName} = config.lib.guernicaQuickshell.themedConfig "ukishima" [ ];
+        configs.${configName} = config.lib.guernicaQuickshell.themedConfig "ukishima" { };
       };
 
       home.packages = with pkgs; [

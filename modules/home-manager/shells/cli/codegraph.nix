@@ -1,30 +1,19 @@
-{ config, ... }:
-let
-  flakePkgs = config.flake.packages;
-in
 {
   flake.modules.homeManager.codegraph =
-    {
-      lib,
-      pkgs,
-      ...
-    }:
+    { lib, self', ... }:
     let
-      inherit (lib) getExe;
-      pkg = flakePkgs.${pkgs.stdenv.hostPlatform.system}.codegraph;
+      inherit (self'.packages) codegraph;
     in
     {
-      config = {
-        home.packages = [ pkg ];
+      home.packages = [ codegraph ];
 
-        programs.mcp.servers.codegraph = {
-          command = getExe pkg;
-          args = [
-            "serve"
-            "--mcp"
-          ];
-          type = "stdio";
-        };
+      programs.mcp.servers.codegraph = {
+        command = lib.getExe codegraph;
+        args = [
+          "serve"
+          "--mcp"
+        ];
+        type = "stdio";
       };
     };
 }

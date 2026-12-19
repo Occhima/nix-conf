@@ -1,4 +1,7 @@
+{ config, ... }:
 {
+  flake.modules.nixos.iso.imports = [ config.flake.modules.nixos.iso-boot ];
+
   flake.modules.nixos.iso-boot =
     { lib, ... }:
     let

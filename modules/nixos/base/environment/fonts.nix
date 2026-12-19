@@ -1,4 +1,7 @@
+{ config, ... }:
 {
+  flake.modules.nixos.environment.imports = [ config.flake.modules.nixos.environment-fonts ];
+
   flake.modules.nixos.environment-fonts = { pkgs, ... }: {
     fonts = {
       packages = with pkgs.nerd-fonts; [

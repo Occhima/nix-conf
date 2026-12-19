@@ -30,14 +30,12 @@
           inputsFrom = [ config.treefmt.build.devShell ];
           nativeBuildInputs = [ config.agenix-rekey.package ];
 
-          # Env
           NIX_USER_CONF_FILES = "${nixConfig}";
           AGENIX_REKEY_ADD_TO_GIT = true;
           FLAKE = ".";
           NH_FLAKE = ".";
           NH_OS_FLAKE = ".";
 
-          #
           buildInputs =
             with pkgs;
             [
@@ -53,7 +51,6 @@
               config.formatter
               install-tools
 
-              # custom tv program
               (writeShellApplication {
                 name = "tv";
                 runtimeInputs = [
@@ -61,7 +58,6 @@
                   fzf
                 ];
                 text = ''
-                  # same pipeline you had in the alias
                   nix-search-tv print | fzf --preview 'nix-search-tv preview {}' --scheme history
                 '';
               })
@@ -71,7 +67,7 @@
                 runtimeInputs = [ git ];
                 text = ''
                   root="''${PRJ_ROOT:-$(git rev-parse --show-toplevel)}"
-                  exec ${lib.getExe self'.packages.nyxt-dev} \
+                  exec nix run "$root#nyxt-dev" -- \
                     --config "$root/modules/home-manager/desktop/browser/nyxt/config/config.lisp" \
                     --socket "''${XDG_RUNTIME_DIR:-/tmp}/nyxt-dev.socket" \
                     "$@"

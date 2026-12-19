@@ -1,14 +1,15 @@
+{ config, ... }:
 {
+  flake.modules.homeManager.cli-core.imports = [ config.flake.modules.homeManager.pandoc ];
+
   flake.modules.homeManager.pandoc = {
-    config = {
-      programs.pandoc = {
-        enable = true;
-        defaults = {
-          metadata = {
-            author = "Marco Occhialini";
-          };
-          citeproc = true;
+    programs.pandoc = {
+      enable = true;
+      defaults = {
+        metadata = {
+          author = "Marco Occhialini";
         };
+        citeproc = true;
       };
     };
   };

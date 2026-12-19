@@ -1,26 +1,25 @@
+{ config, ... }:
 {
+  flake.modules.homeManager.cli-core.imports = [ config.flake.modules.homeManager.eza ];
+
   flake.modules.homeManager.eza = {
-    config = {
-      programs.eza = {
-        enable = true;
-        icons = "auto";
-        # enableAliases = true;
+    programs.eza = {
+      enable = true;
+      icons = "auto";
 
-        extraOptions = [
-          "--group"
-          "--header"
-          "--group-directories-first"
-          "--time-style=long-iso"
-        ];
-      };
+      extraOptions = [
+        "--group"
+        "--header"
+        "--group-directories-first"
+        "--time-style=long-iso"
+      ];
+    };
 
-      # Additional aliases
-      home.shellAliases = {
-        l = "eza -l";
-        la = "eza -la";
-        lt = "eza --tree";
-        ll = "eza -la --git";
-      };
+    home.shellAliases = {
+      l = "eza -l";
+      la = "eza -la";
+      lt = "eza --tree";
+      ll = "eza -la --git";
     };
   };
 }

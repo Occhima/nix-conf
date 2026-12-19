@@ -1,14 +1,10 @@
 {
-  config,
   den,
   hm,
   lib,
   ...
 }:
 let
-  modules = config.flake.modules.homeManager;
-  when = app: den.lib.policy.when ({ user, ... }: user.hasAspect app);
-
   targets = {
     anyrun = "anyrun";
     kitty = "terminal-kitty";
@@ -31,22 +27,18 @@ let
     caelestia = "caelestia-dock";
     firefox = "browser-firefox";
   };
+
+  forApp =
+    target: name:
+    let
+      app = den.aspects.${name} or (hm name);
+    in
+    den.lib.policy.when ({ user, ... }: user.hasAspect app) (hm "themes-guernica-${target}");
 in
 {
-  den.aspects.guernica = lib.mkMerge [
-    {
-      includes = [
-        (hm "themes-guernica")
-        (hm "themes-guernica-quickshell-ukishima")
-        den.aspects.guernica._
-      ];
-    }
-    (lib.mapAttrs (target: app: {
-      includes = [
-        (when (den.aspects.${app} or (hm app)) {
-          homeManager.imports = [ modules."themes-guernica-${target}" ];
-        })
-      ];
-    }) targets)
-  ];
+  den.aspects.guernica.includes = [
+    (hm "themes-guernica")
+    (hm "themes-guernica-quickshell-ukishima")
+  ]
+  ++ lib.mapAttrsToList forApp targets;
 }
