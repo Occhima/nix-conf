@@ -65,7 +65,7 @@ Scope {
                 mixer: { size: [420, 272], component: mixerPage, title: "Mixer", glyph: "mixer" },
                 calendar: { size: [500, 280], component: calendarPage, title: "Weather / Calendar", glyph: Services.Weather.glyph },
                 media: { size: [430, 176], component: mediaPage, title: "Media", glyph: "music" },
-                network: { size: [430, 330], component: connectivityPage, title: "Network",
+                network: { size: [430, 252], component: connectivityPage, title: "Network",
                     glyph: Services.Networking.ethernetConnected ? "ethernet" : "wifi" },
                 notifications: { size: [430, 400], component: notificationsPage, title: "Notifications", glyph: "bell" },
                 power: { size: [370, 176], component: powerPage, title: "Power", glyph: "power" },

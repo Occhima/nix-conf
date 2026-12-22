@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 
-import "root:/components/quicksettings" as QuickSettings
 import "root:/data" as Data
 import "root:/services" as Services
 
@@ -11,101 +10,201 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: Data.Settings.spacingMd
+        spacing: 3
 
-        QuickSettings.ToggleGrid {
-            Layout.fillWidth: true
+        StatusRow {
+            label: "wifi"
+            value: Services.Networking.wifiConnected
+                ? Services.Networking.wifiSsid
+                : Services.Networking.wifiEnabled ? "not connected" : "off"
+            live: Services.Networking.wifiConnected
+
+            TextAction {
+                label: Services.Networking.wifiEnabled ? "on" : "off"
+                active: Services.Networking.wifiEnabled
+                onTriggered: Services.Networking.toggleWifi()
+            }
         }
 
-        QuickSettings.VolumeSlider {
-            Layout.fillWidth: true
+        StatusRow {
+            label: "ethernet"
+            value: Services.Networking.ethernetConnected ? "connected" : "—"
+            live: Services.Networking.ethernetConnected
+
+            TextAction {
+                label: "settings →"
+                onTriggered: Quickshell.execDetached(["qs-network-settings"])
+            }
+        }
+
+        StatusRow {
+            label: "bluetooth"
+            value: Services.Bluetooth.connected
+                ? (Services.Bluetooth.connectedDevice?.name ?? "connected")
+                : Services.Bluetooth.powered ? "on" : "off"
+            live: Services.Bluetooth.connected
+
+            TextAction {
+                label: "devices →"
+                onTriggered: Data.Runtime.togglePage("bluetooth")
+            }
+
+            TextAction {
+                label: Services.Bluetooth.powered ? "on" : "off"
+                active: Services.Bluetooth.powered
+                onTriggered: Services.Bluetooth.toggle()
+            }
         }
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 48
-            radius: Data.Settings.rounding
-            color: Data.Settings.bgLightTranslucent
-            border.width: 1
-            border.color: Data.Settings.borderSubtle
+            Layout.preferredHeight: 1
+            Layout.topMargin: 4
+            Layout.bottomMargin: 4
+            color: Data.Settings.hairline
+        }
 
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: Data.Settings.spacingMd
-                anchors.rightMargin: Data.Settings.spacingSm
-                spacing: Data.Settings.spacingSm
+        StatusRow {
+            label: "volume"
+            live: !Services.Pipewire.muted
 
-                Image {
-                    Layout.preferredWidth: Data.Settings.iconLg
-                    Layout.preferredHeight: Data.Settings.iconLg
-                    sourceSize: Qt.size(width, height)
-                    source: Quickshell.iconPath(Services.Networking.icon)
-                }
+            Item {
+                id: volumeTrack
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 1
+                Layout.fillWidth: true
+                Layout.preferredHeight: 14
 
-                    Text {
-                        Layout.fillWidth: true
-                        text: Services.Networking.statusText
-                        color: Data.Settings.fgColor
-                        font.pixelSize: Data.Settings.fontBase
-                        font.weight: Font.DemiBold
-                        elide: Text.ElideRight
-                    }
+                readonly property real level: Services.Pipewire.sinkReady ? Services.Pipewire.volume : 0
 
-                    Text {
-                        Layout.fillWidth: true
-                        text: Services.Networking.connected
-                            ? `${Services.Networking.activeInterface || "link"}  ·  ${Services.Networking.ipv4Address || "address pending"}`
-                            : Services.Bluetooth.statusText
-                        color: Data.Settings.fgDim
-                        font.pixelSize: Data.Settings.fontXs
-                        elide: Text.ElideRight
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: 2
+                    color: Data.Settings.bgLighter
+
+                    Rectangle {
+                        width: parent.width * Data.Utils.clamp01(volumeTrack.level)
+                        height: parent.height
+                        color: Services.Pipewire.muted ? Data.Settings.fgDim : Data.Settings.fgColor
                     }
                 }
 
-                RoundButton {
-                    icon: "network-wired-symbolic"
-                    onTriggered: Quickshell.execDetached(["qs-network-settings"])
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: Services.Pipewire.sinkReady
+                    cursorShape: Qt.PointingHandCursor
+                    onPressed: mouse => Services.Pipewire.setVolume(Data.Utils.clamp01(mouse.x / width))
+                    onPositionChanged: mouse => {
+                        if (pressed)
+                            Services.Pipewire.setVolume(Data.Utils.clamp01(mouse.x / width))
+                    }
                 }
+            }
 
-                RoundButton {
-                    icon: "bluetooth-symbolic"
-                    onTriggered: Quickshell.execDetached(["blueman-manager"])
-                }
+            Text {
+                Layout.preferredWidth: 34
+                horizontalAlignment: Text.AlignRight
+                text: Services.Pipewire.sinkReady
+                    ? Math.round(Services.Pipewire.volume * 100) + "%"
+                    : "--%"
+                color: Data.Settings.fgDim
+                font.family: "monospace"
+                font.pixelSize: Data.Settings.fontXs
+            }
+
+            TextAction {
+                label: Services.Pipewire.muted ? "muted" : "mute"
+                active: Services.Pipewire.muted
+                enabled: Services.Pipewire.sinkReady
+                onTriggered: Services.Pipewire.toggleMute()
+            }
+        }
+
+        StatusRow {
+            visible: Data.Settings.notificationsEnabled
+            label: "dnd"
+            value: Services.Notifications.count + " saved"
+
+            TextAction {
+                label: Services.Notifications.dnd ? "on" : "off"
+                active: Services.Notifications.dnd
+                onTriggered: Services.Notifications.toggleDnd()
+            }
+        }
+
+        Item { Layout.fillHeight: true }
+    }
+
+    component StatusRow: Rectangle {
+        id: row
+
+        property string label
+        property string value: ""
+        property bool live: false
+        default property alias actions: actionRow.data
+
+        Layout.fillWidth: true
+        Layout.preferredHeight: 32
+        radius: 6
+        color: rowHover.hovered ? Data.Settings.hoverBg : "transparent"
+
+        HoverHandler {
+            id: rowHover
+        }
+
+        RowLayout {
+            id: actionRow
+
+            anchors.fill: parent
+            anchors.leftMargin: 8
+            anchors.rightMargin: 8
+            spacing: 14
+
+            Text {
+                Layout.preferredWidth: 72
+                text: row.label
+                color: Data.Settings.fgDim
+                font.family: "monospace"
+                font.pixelSize: Data.Settings.fontXs
+            }
+
+            Text {
+                Layout.fillWidth: true
+                visible: row.value !== ""
+                text: row.value
+                textFormat: Text.PlainText
+                color: row.live ? Data.Settings.fgColor : Data.Settings.fgDim
+                font.family: "monospace"
+                font.pixelSize: Data.Settings.fontSm
+                font.weight: row.live ? Font.DemiBold : Font.Normal
+                elide: Text.ElideRight
             }
         }
     }
 
-    component RoundButton: Rectangle {
-        id: button
-
-        required property string icon
+    component TextAction: Text {
+        property bool active: false
+        property string label
         signal triggered()
 
-        Layout.preferredWidth: 32
-        Layout.preferredHeight: 32
-        radius: 16
-        color: buttonMouse.containsMouse
-            ? Data.Settings.hoverBg
-            : Data.Settings.bgLighter
-
-        Image {
-            anchors.centerIn: parent
-            width: Data.Settings.iconMd
-            height: width
-            sourceSize: Qt.size(width, height)
-            source: Quickshell.iconPath(button.icon)
-        }
+        color: !enabled
+            ? Qt.alpha(Data.Settings.fgDim, 0.5)
+            : active || actionMouse.containsMouse
+                ? Data.Settings.warmAccent
+                : Data.Settings.fgDim
+        font.family: "monospace"
+        font.pixelSize: Data.Settings.fontXs
+        text: label
 
         MouseArea {
-            id: buttonMouse
+            id: actionMouse
             anchors.fill: parent
+            anchors.margins: -4
+            enabled: parent.enabled
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: button.triggered()
+            onClicked: parent.triggered()
         }
     }
 }

@@ -23,18 +23,21 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        spacing: Data.Settings.spacingLg
+        spacing: Data.Settings.spacingMd
 
         Rectangle {
-            Layout.preferredWidth: 78
+            Layout.preferredWidth: height
             Layout.fillHeight: true
-            radius: 18
+            radius: 6
             clip: true
             color: Data.Settings.bgLight
+            border.width: 1
+            border.color: Data.Settings.hairline
 
             Image {
                 id: artwork
                 anchors.fill: parent
+                anchors.margins: 1
                 source: Data.Utils.safeUrl(root.activePlayer?.trackArtUrl)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
@@ -44,31 +47,34 @@ Item {
                 anchors.centerIn: parent
                 visible: artwork.status !== Image.Ready
                 text: "音"
-                color: Data.Settings.warmAccent
-                font.pixelSize: 30
-                font.weight: Font.DemiBold
+                color: Data.Settings.fgDim
+                font.pixelSize: 26
             }
         }
 
         ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 4
+            spacing: 2
 
             Text {
                 Layout.fillWidth: true
                 text: Data.Utils.safeString(root.activePlayer?.trackTitle, "Nothing playing")
+                textFormat: Text.PlainText
                 color: Data.Settings.fgColor
-                font.pixelSize: Data.Settings.fontLg
+                font.family: "monospace"
+                font.pixelSize: Data.Settings.fontSm
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
 
             Text {
                 Layout.fillWidth: true
-                text: Data.Utils.safeString(root.activePlayer?.trackArtist, "Start an MPRIS player")
+                text: Data.Utils.safeString(root.activePlayer?.trackArtist, "start an MPRIS player")
+                textFormat: Text.PlainText
                 color: Data.Settings.fgDim
-                font.pixelSize: Data.Settings.fontSm
+                font.family: "monospace"
+                font.pixelSize: Data.Settings.fontXs
                 elide: Text.ElideRight
             }
 
@@ -76,15 +82,13 @@ Item {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 4
-                radius: 2
+                Layout.preferredHeight: 2
                 color: Data.Settings.bgLighter
 
                 Rectangle {
                     width: parent.width * root.progress
                     height: parent.height
-                    radius: parent.radius
-                    color: Data.Settings.warmAccent
+                    color: Data.Settings.fgColor
 
                     Behavior on width {
                         NumberAnimation {
@@ -97,78 +101,64 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Data.Settings.spacingSm
+                Layout.topMargin: 6
+                spacing: 14
 
-                MediaButton {
-                    symbol: "⏮"
+                TextAction {
+                    label: "prev"
                     enabled: root.activePlayer?.canGoPrevious ?? false
                     onTriggered: root.activePlayer.previous()
                 }
-                MediaButton {
-                    symbol: root.activePlayer?.isPlaying ? "⏸" : "▶"
-                    primary: true
+                TextAction {
+                    label: root.activePlayer?.isPlaying ? "pause" : "play"
+                    active: root.activePlayer?.isPlaying ?? false
                     enabled: root.activePlayer?.canTogglePlaying ?? false
                     onTriggered: root.activePlayer.togglePlaying()
                 }
-                MediaButton {
-                    symbol: "⏭"
+                TextAction {
+                    label: "next"
                     enabled: root.activePlayer?.canGoNext ?? false
                     onTriggered: root.activePlayer.next()
                 }
 
                 Item { Layout.fillWidth: true }
 
-                MediaButton {
-                    symbol: Services.Pipewire.muted ? "×" : "♪"
+                TextAction {
+                    label: !Services.Pipewire.sinkReady
+                        ? "vol --%"
+                        : Services.Pipewire.muted
+                            ? "vol: muted"
+                            : "vol " + Math.round(Services.Pipewire.volume * 100) + "%"
+                    active: Services.Pipewire.muted
                     enabled: Services.Pipewire.sinkReady
                     onTriggered: Services.Pipewire.toggleMute()
-                }
-
-                Text {
-                    text: Services.Pipewire.sinkReady
-                        ? Math.round(Services.Pipewire.volume * 100) + "%"
-                        : "--%"
-                    color: Data.Settings.fgDim
-                    font.pixelSize: Data.Settings.fontSm
-                    font.weight: Font.DemiBold
                 }
             }
         }
     }
 
-    component MediaButton: Rectangle {
-        id: button
-
-        property string symbol: ""
-        property bool primary: false
+    component TextAction: Text {
+        property bool active: false
+        property string label
         signal triggered()
 
-        Layout.preferredWidth: primary ? 32 : 28
-        Layout.preferredHeight: Layout.preferredWidth
-        radius: height / 2
-        color: primary
-            ? Qt.alpha(Data.Settings.warmAccent, 0.18)
-            : buttonMouse.containsMouse
-                ? Data.Settings.hoverBg
-                : Data.Settings.bgLight
-        border.width: primary ? 1 : 0
-        border.color: Qt.alpha(Data.Settings.warmAccent, 0.35)
-        opacity: enabled ? 1 : 0.35
-
-        Text {
-            anchors.centerIn: parent
-            text: button.symbol
-            color: button.primary ? Data.Settings.activeColor : Data.Settings.inactiveColor
-            font.pixelSize: Data.Settings.fontBase
-        }
+        color: !enabled
+            ? Qt.alpha(Data.Settings.fgDim, 0.5)
+            : active || actionMouse.containsMouse
+                ? Data.Settings.warmAccent
+                : Data.Settings.fgDim
+        font.family: "monospace"
+        font.pixelSize: Data.Settings.fontXs
+        text: label
 
         MouseArea {
-            id: buttonMouse
+            id: actionMouse
             anchors.fill: parent
-            enabled: button.enabled
+            anchors.margins: -4
+            enabled: parent.enabled
             hoverEnabled: true
-            cursorShape: button.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-            onClicked: button.triggered()
+            cursorShape: Qt.PointingHandCursor
+            onClicked: parent.triggered()
         }
     }
 }
