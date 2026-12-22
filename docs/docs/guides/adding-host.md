@@ -36,8 +36,8 @@
 3. Disko, if you need it: copy one of the layouts in `modules/flake/disko/`.
    It exports `diskoConfigurations.myhost` and the `disko-myhost` module.
 
-4. Secrets: put the SSH host public key in
-   `modules/den/aspects/hosts/myhost/host.pub` and run `just rekey`.
+4. New hosts receive no vault entries by default. For a local login, follow the
+   [password provisioning steps](installation.md). Only Beyond imports agenix.
 
 5. `git add` the new files, then build:
 

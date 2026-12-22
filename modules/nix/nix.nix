@@ -65,9 +65,6 @@ in
       pkgs,
       ...
     }:
-    let
-      sudoers = "@wheel";
-    in
     {
       nix = {
         gc = {
@@ -87,11 +84,9 @@ in
           # override via flake nixConfig or environment variables.
           require-sigs = true;
 
-          # users or groups which are allowed to do anything with the Nix daemon
-          allowed-users = [ sudoers ];
-          # users or groups which are allowed to manage the nix store
-          trusted-users = [
-            sudoers
+          allowed-users = [
+            "root"
+            "@wheel"
           ];
           max-jobs = "auto";
           sandbox = pkgs.stdenv.hostPlatform.isLinux;

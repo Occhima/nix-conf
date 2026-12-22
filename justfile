@@ -99,6 +99,50 @@ alias oc := oldclean
 builder goal *args:
     nh os {{ goal }} -- {{ args }}
 
+[group('rebuild')]
+prepare-password host=`uname -n` root="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    host={{quote(host)}}
+    root={{quote(root)}}
+    [[ $host =~ ^[a-zA-Z0-9][a-zA-Z0-9-]*$ ]] || exit 2
+    path=$(nix eval --raw --no-write-lock-file {{quote(flake)}}"#nixosConfigurations.$host.config.users.users.occhima.hashedPasswordFile")
+    case "$root" in
+      "") [[ $host == "$(uname -n)" || ( $path == /var/lib/* && $(uname -r) == *icrosoft* ) ]] ||
+            { echo "Run on the target host or specify /mnt for an installation." >&2; exit 2; } ;;
+      /mnt) mountpoint -q /mnt || { echo "Mount /mnt first." >&2; exit 2; } ;;
+      /run/nixos-login.????????) ;; # private directory for disko-install
+      *) exit 2 ;;
+    esac
+    if [[ $host == beyond ]]; then
+      dir=modules/den/aspects/hosts/beyond
+      pub=$(sudo ssh-keygen -y -P '' -f "$root/persist/etc/ssh/ssh_host_ed25519_key" | cut -d' ' -f1,2)
+      [[ $pub == "$(cut -d' ' -f1,2 "$dir/host.pub")" ]] || { echo "Beyond host key mismatch." >&2; exit 1; }
+      if [[ ! -e $dir/login.age && ! -L $dir/login.age ]]; then
+        agenix generate -a "$dir/login.age" || { rm -f -- "$dir/login.age"; exit 1; }
+      fi
+      agenix rekey -a
+      nix eval --raw --no-write-lock-file .#nixosConfigurations.beyond.config.age.secrets.login-beyond.file >/dev/null
+      exit 0
+    fi
+    [[ $path == /* && $path == */occhima.hash ]] || exit 2
+    sudo /run/current-system/sw/bin/bash -euc '
+      export PATH=/run/current-system/sw/bin
+      umask 077
+      set -o pipefail -o noclobber
+      [[ -t 0 && ! -e $1 && ! -L $1 && $(realpath -m -- "$1") == "$1" ]] ||
+        { echo "Refusing to replace $1 or follow a link." >&2; exit 1; }
+      IFS= read -rsp "New local password for occhima: " a; echo
+      IFS= read -rsp "Repeat: " b; echo
+      [[ -n $a && $a == "$b" ]] || { echo "Empty or mismatched passwords." >&2; exit 1; }
+      hash=$(printf "%s\n" "$a" | mkpasswd --stdin --method=yescrypt)
+      unset a b
+      [[ $hash == "\$y\$"* ]] || exit 1
+      mkdir -p -- "${1%/*}"
+      printf "%s\n" "$hash" > "$1"
+      echo "Prepared $1"
+    ' prepare-password "$root$path"
+
 # <- Rekey all agenix keys
 [group('rebuild')]
 rekey:
@@ -141,14 +185,29 @@ alias i := install
 
 # <- Deploys the config on a machine using nixos-install ( no remote build )
 [group('rebuild')]
-classic-install host:
-    sudo nixos-install --flake {{ flake }}#{{host}} |& nom
+classic-install host: (prepare-password host "/mnt")
+    #!/usr/bin/env bash
+    set -euo pipefail
+    sudo nixos-install --flake {{quote(flake)}}#{{quote(host)}} |& nom
 alias ci := classic-install
 
-# <- TODO: Deploys the config on a machine using disko-install ( this will also partition things )
 [group('rebuild')]
-partition-install host disk device:
-    sudo nix run --experimental-features "nix-command flakes" 'github:nix-community/disko/latest#disko-install' -- --flake {{flake}}#{{ host }} --disk {{ disk }} {{device}} |& nom
+partition-install host disk device hostkey="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    host={{quote(host)}}
+    path=$(nix eval --raw --no-write-lock-file {{quote(flake)}}"#nixosConfigurations.$host.config.users.users.occhima.hashedPasswordFile")
+    stage=$(sudo mktemp -d /run/nixos-login.XXXXXXXX)
+    trap 'sudo rm -r -- "$stage"' EXIT
+    if [[ $host == beyond ]]; then
+      key={{quote(hostkey)}}
+      [[ -n $key ]] || { echo "Pass the target SSH host key as the fourth argument." >&2; exit 2; }
+      path=/persist/etc/ssh/ssh_host_ed25519_key
+      sudo install -Dm600 -o root -g root -- "$key" "$stage$path"
+    fi
+    just prepare-password "$host" "$stage"
+    sudo nix run {{quote(flake)}}#disko-install -- --flake {{quote(flake)}}"#$host" \
+        --disk {{quote(disk)}} {{quote(device)}} --extra-files "$stage$path" "$path" |& nom
 alias pi := partition-install
 
 # <- Partitions the disk using disko

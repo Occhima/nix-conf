@@ -239,6 +239,63 @@ in
     expected = true;
   };
 
+  "only beyond receives the three application secrets and a login hash" = {
+    expr = lib.genAttrs hosts (h: attrNames ((hostConfig h).age.secrets or { }));
+    expected = (lib.genAttrs hosts (_: [ ])) // {
+      beyond = [
+        "cachix-key"
+        "login-beyond"
+        "maestral"
+        "openrouter-api-key"
+      ];
+    };
+  };
+
+  "beyond installs a root-only hash before users" = {
+    expr =
+      let
+        c = hostConfig "beyond";
+        login = c.age.secrets.login-beyond;
+      in
+      !c.users.mutableUsers
+      && c.users.users.occhima.hashedPasswordFile == login.path
+      && login.path == "/run/agenix/login-beyond"
+      && login.owner == "root"
+      && login.mode == "0400"
+      && login.generator != null
+      && hasSuffix "/hosts/beyond/login.age" (toString login.rekeyFile)
+      && elem "agenixInstall" c.system.activationScripts.users.deps
+      && !(c.system.preSwitchChecks ? occhima-password)
+      && all (s: c.age.secrets.${s}.owner == "occhima") [
+        "cachix-key"
+        "maestral"
+        "openrouter-api-key"
+      ];
+    expected = true;
+  };
+
+  "logins and daemon trust stay separate from application secrets" = {
+    expr =
+      all (
+        h:
+        let
+          c = hostConfig h;
+          u = c.users.users.occhima;
+        in
+        u.initialPassword == null
+        && u.password == null
+        && u.hashedPasswordFile != null
+        && c.nix.settings.trusted-users == [ "root" ]
+        && elem "@wheel" c.nix.settings.allowed-users
+      ) persistentHosts
+      && all (h: h == "beyond" || (hostConfig h).system.preSwitchChecks ? occhima-password) homeHosts
+      && all (home: !(home.home.sessionVariables ? OPENROUTER_API_KEY)) homes
+      &&
+        (homeOf "beyond").programs.opencode.settings.providers.openrouter.settings.apiKey
+        == "{file:/run/agenix/openrouter-api-key}";
+    expected = true;
+  };
+
   "ssh stays key-only on persistent hosts" = {
     expr = all (
       h:

@@ -54,7 +54,6 @@
         "boot-grub"
         "boot-kernel"
         "boot-plymouth"
-        "agenix"
         "systemd"
         "firmware"
         "appimage"

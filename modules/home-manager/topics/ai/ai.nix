@@ -83,10 +83,6 @@ in
             # pkgs.python313Packages.google-generativeai
             # pkgs.rtk
           ];
-
-          sessionVariables = mkIf hasAgeKeys {
-            OPENROUTER_API_KEY = "$( cat ${osConfig.age.secrets.openrouter-api-key.path} )";
-          };
         };
 
         services.ollama.enable = false;
@@ -107,6 +103,9 @@ in
           ];
         };
         programs.opencode = {
+          settings.providers = mkIf hasAgeKeys {
+            openrouter.settings.apiKey = "{file:${osConfig.age.secrets.openrouter-api-key.path}}";
+          };
           agents = ./agents;
           inherit skills;
           context = agentsMd;

@@ -24,7 +24,13 @@ in
     user =
       { osConfig, ... }:
       {
-        initialPassword = "changeme";
+        hashedPasswordFile =
+          osConfig.age.secrets.login-beyond.path or (
+            if osConfig.wsl.enable or false then
+              "/var/lib/nixos/occhima.hash"
+            else
+              "/persist/var/lib/nixos/occhima.hash"
+          );
         linger = true;
 
         openssh.authorizedKeys.keys = sshKeys;
@@ -41,9 +47,36 @@ in
       };
 
     provides.to-hosts.nixos =
-      { lib, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      let
+        file = lib.escapeShellArg config.users.users.occhima.hashedPasswordFile;
+        managed = config ? age.secrets.login-beyond;
+        checkHash = ''
+          if [[ ! -f ${file} ]] || ! ${pkgs.gawk}/bin/awk '
+            /^[$]y[$][.\/0-9A-Za-z]+[$][.\/0-9A-Za-z]+[$][.\/0-9A-Za-z]{43}$/ { valid = 1 }
+            END { exit !(NR == 1 && valid) }
+          ' ${file}; then
+            echo "Missing or invalid login hash at ${file}. Refusing to update accounts." >&2
+            exit 1
+          fi
+        '';
+      in
       {
         modules.accounts.mainUser = lib.mkDefault "occhima";
+
+        system.activationScripts = lib.mkIf managed { agenixInstall.text = lib.mkAfter checkHash; };
+        system.preSwitchChecks.occhima-password = lib.mkIf (!managed) ''
+          if [[ -L ${file} || $(${pkgs.coreutils}/bin/stat -c '%u:%a' ${file}) != 0:600 ]]; then
+            echo "Check ${file}. For first use, run FLAKE=. just prepare-password ${config.networking.hostName}." >&2
+            exit 1
+          fi
+          ${checkHash}
+        '';
       };
 
     includes = with den.aspects; [

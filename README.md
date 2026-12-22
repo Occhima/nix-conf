@@ -99,6 +99,11 @@ The workstations use disko and impermanence. For the server, see the
 
 ## Usage
 
+Before the first rebuild, follow the [login migration](docs/docs/guides/installation.md).
+Run `nix develop -c just prepare-password beyond` on Beyond to create the encrypted
+login hash once. Other workstations and WSL keep a local hash. Test a fresh login
+and sudo from a second console before switching.
+
 ```bash
 just              # list recipes
 just switch       # nixos-rebuild switch
@@ -116,9 +121,9 @@ collisions, one bar, one locker, disko layouts mounted, the ISO evaluates.
 ## Secrets
 
 agenix with [agenix-rekey](https://github.com/oddlama/agenix-rekey). The
-encrypted files live in `modules/nixos/secrets/`. Each host's public key is
-`host.pub` next to its aspect, and dropping one there registers the host for
-rekeying.
+three app secrets in `modules/nixos/secrets/vault/` are granted only to Beyond.
+Its root-only login hash lives separately in `modules/den/aspects/hosts/beyond/login.age`.
+OpenCode reads the OpenRouter key from its agenix file at runtime.
 
 ## Docs
 
