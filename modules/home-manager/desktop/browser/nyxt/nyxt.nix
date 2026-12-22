@@ -20,9 +20,9 @@
         modules.desktop.apps.flatpak.packages = [
           rec {
             appId = "engineer.atlas.Nyxt";
-            sha256 = "sha256-2nyKS1r6RSfEhCIIdPpXlE+iHb+5i2mxivXyC3rTDb4=";
+            sha256 = "sha256-NWg8kmAQsC8e4obMHTdw1POnqeIIOaP16ltgoSji2+I=";
             bundle = "${pkgs.fetchurl {
-              url = "https://github.com/atlas-engineer/nyxt/releases/download/5.2.0/Nyxt-5.2.0-x86_64.flatpak";
+              url = "https://github.com/atlas-engineer/nyxt/releases/download/5.3.3/Nyxt-5.3.3-x86_64.flatpak";
               inherit sha256;
             }}";
           }
@@ -37,9 +37,6 @@
             "xdg-run/nyxt:create"
           ];
           "Session Bus Policy"."org.freedesktop.Flatpak" = "talk";
-          Environment.LIBGHOSTTY_VT =
-            assert lib.versions.majorMinor pkgs.libghostty-vt.version == "1.0";
-            "${pkgs.libghostty-vt}/lib/libghostty-vt.so.1";
         };
 
         home = {
