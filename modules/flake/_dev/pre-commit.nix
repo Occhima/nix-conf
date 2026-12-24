@@ -56,8 +56,6 @@
               package = config.treefmt.build.wrapper;
             };
 
-            # Needs network and a GitGuardian login, so it must stay out of the
-            # pre-commit stage, which `nix flake check` runs in the sandbox.
             ggshield = {
               enable = true;
               name = "ggshield";

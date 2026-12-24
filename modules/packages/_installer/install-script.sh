@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Reinstalls one of the machines in this flake: choose it, review the disks,
-# type its name, and the steps run in order. The first failure stops the run.
 
 repo=https://github.com/Occhima/nix-conf.git
 flake=$(realpath -m -- "${FLAKE_DIR:-$HOME/.config/flake}")
@@ -18,7 +16,6 @@ fail() {
 
 row() { printf '%-9s %s\n' "$1" "$2"; }
 
-# Everything mounted (or used as swap) from the target disks, one per line.
 mounts() {
   lsblk -J -o MOUNTPOINTS "${disks[@]}" |
   jq -r '.blockdevices[] | recurse(.children[]?) | .mountpoints[]? // empty'
@@ -51,7 +48,6 @@ prepare_disk() {
   local script
   script=$(nix build --no-link --print-out-paths --no-write-lock-file \
     "$flake#nixosConfigurations.$host.config.system.build.destroyFormatMount")
-  # disko traces every command on stderr, its passphrase prompts use stdout
   if ! "$script/bin/disko-destroy-format-mount" --yes-wipe-all-disks 2> "$log"; then
     tail -n 15 "$log" >&2
     fail "Full log: $log"
@@ -91,7 +87,6 @@ if [[ ! -e $flake/flake.nix ]]; then
 fi
 
 echo "Reading machines from $flake"
-# motherboard has its own installer
 hosts=$(nix eval --impure --raw --expr "
   let f = builtins.getFlake \"git+file://$flake\"; in
   builtins.concatStringsSep \"\n\" (builtins.attrNames (removeAttrs
@@ -146,7 +141,6 @@ answer=$(gum input --prompt "Type $host to start: ") || fail "Cancelled. Nothing
 
 if $erase; then step "Erase and mount disk" prepare_disk; fi
 if [[ $host == beyond ]]; then step "Create host key" create_host_key; fi
-# prepare-password never replaces a password that is already there
 if [[ ! -e /mnt$hash ]]; then step "Prepare login" prepare_login; fi
 step "Install system" install_system
 step "Copy configuration" copy_config

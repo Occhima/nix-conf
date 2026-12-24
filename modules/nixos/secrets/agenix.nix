@@ -54,7 +54,6 @@ in
           default = [
             {
               identity = identityDir + "/yubi-id.pub";
-              # agenix-rekey only infers classical YubiKey recipients
               pubkey = lib.fileContents (identityDir + "/yubi-id.recipient");
             }
           ];
