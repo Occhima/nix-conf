@@ -30,7 +30,7 @@
   xdg-utils,
 }:
 let
-  depsHash = "sha256-3bfQU+26tBzYkMhy+i7k4MibauZUKoSLn+SrrW+Xy2Y=";
+  depsHash = "sha256-QYPkZneX+kWma6qoF9g9aEAjDvVPdTgED+cHZcTggDw=";
 
   ocicl = stdenvNoCC.mkDerivation {
     name = "nyxt-dev-ocicl-${src.shortRev}";
