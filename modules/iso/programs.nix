@@ -16,6 +16,7 @@
       };
 
       programs.git.package = pkgs.gitMinimal;
+      services.pcscd.enable = true;
       environment.systemPackages = builtins.attrValues {
         inherit (pkgs)
           vim

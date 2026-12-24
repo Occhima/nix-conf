@@ -1,9 +1,8 @@
 {
+  age,
+  gitMinimal,
   gum,
-  vim,
-  disko,
-  openssh,
-  nix-output-monitor,
+  jq,
   nixos-install,
   writeShellApplication,
 }:
@@ -11,12 +10,11 @@ writeShellApplication {
   name = "custom-installtools";
 
   runtimeInputs = [
+    age
+    gitMinimal
     gum
-    vim
-    openssh
-    disko
+    jq
     nixos-install
-    nix-output-monitor
   ];
 
   text = builtins.readFile ./install-script.sh;

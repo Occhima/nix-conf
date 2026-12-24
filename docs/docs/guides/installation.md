@@ -41,24 +41,63 @@ Crescendoll. These machines receive no agenix secrets.
 
 ## New machines
 
-Use the Voyager ISO or any NixOS installer with flakes. Check the device in
-`modules/flake/disko/<host>.nix` before partitioning. **Partitioning erases
-the selected disk.** Skip it for a mounted target.
+Boot the Voyager ISO in UEFI mode and run `sudo custom-installtools`. It lists
+the machines, shows what is on their disks and asks for the machine name before
+erasing anything. The disks come from `modules/flake/disko/<host>.nix`. It stops
+at the first error. Run it again to continue on the mounted disk.
+
+For Beyond, connect the master YubiKey. The installer creates a new agenix host
+key, writes its public half to `host.pub` and re-encrypts the secrets for it.
+The configuration is copied to `/persist/flake-install`: commit `host.pub` and
+`modules/nixos/secrets/rekeyed/beyond/` from there after the first boot.
+
+To do it by hand, **which also erases the disks**, run in a clone of the repo:
 
 ```bash
 read -r -p 'Target host name: ' host
-sudo nix run .#disko -- --mode destroy,format,mount --flake ".#$host"
+sudo nix run ".#nixosConfigurations.$host.config.system.build.destroyFormatMount"
 ```
 
-When replacing Beyond, **before installation** securely restore the matching
-private host key to `/mnt/persist/var/lib/agenix/host.key` (root, 0600)
-or create a fresh one there with `age-keygen`. For a new key, stage only the
-output of `age-keygen -y` in
-`modules/den/aspects/hosts/beyond/host.pub` and have the master identity
-available for rekeying. Keep the original encrypted files until recovery works.
+For Beyond, create the host key next, as root:
 
-With the target mounted at `/mnt`, run `nix develop -c just classic-install <host>`.
+```bash
+install -d -m700 /mnt/persist/var/lib/agenix
+age-keygen -o /mnt/persist/var/lib/agenix/host.key
+age-keygen -y /mnt/persist/var/lib/agenix/host.key > modules/den/aspects/hosts/beyond/host.pub
+```
+
+Then run `nix develop -c just classic-install <host>`.
 Alternatively, `just partition-install <host> <disk> <device>` combines both steps
 and wipes the disk. For Beyond, supply the target's private host key path
 outside the repo as a fourth argument. Disko copies it via `--extra-files`.
 Never add a private host key, password or unencrypted hash to Git.
+
+### Without the master YubiKey
+
+The backup YubiKey or the recovery USB can re-encrypt the secrets. With the USB,
+decrypt its identity into memory, never onto the disk or into the repo:
+
+```bash
+umask 077
+age -d -o /dev/shm/recovery.key <usb>/U.age
+```
+
+Temporarily add this next to `collectHomeManagerConfigurations` in
+`modules/nixos/secrets/agenix.nix`. For the backup YubiKey, use the path of its
+`B.identity` file instead:
+
+```nix
+extraDecryptionArgs = [ "-i" "/dev/shm/recovery.key" ];
+```
+
+Then use only that identity. A warning about an unknown primary identity is expected:
+
+```bash
+export AGENIX_REKEY_PRIMARY_IDENTITY=none AGENIX_REKEY_PRIMARY_IDENTITY_ONLY=true
+nix develop -c agenix rekey -a
+```
+
+To replace the lost YubiKey, put the new key's identity in `yubi-id.pub` and its
+recipient in `yubi-id.recipient` (`modules/nixos/secrets/identity/`), then run
+`agenix update-masterkeys` and `agenix rekey -a` with the same variables.
+Finally remove the temporary line and `/dev/shm/recovery.key`.
