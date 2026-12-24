@@ -18,8 +18,6 @@
             printf '%s\n' "$first" | ${pkgs.mkpasswd}/bin/mkpasswd --stdin --method=yescrypt
           '';
         };
-        cachix-key.owner = config.modules.accounts.mainUser;
-        maestral.owner = config.modules.accounts.mainUser;
         openrouter-api-key.owner = config.modules.accounts.mainUser;
       };
     };

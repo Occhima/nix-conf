@@ -239,13 +239,11 @@ in
     expected = true;
   };
 
-  "only beyond receives the three application secrets and a login hash" = {
+  "only beyond receives the OpenRouter key and a login hash" = {
     expr = lib.genAttrs hosts (h: attrNames ((hostConfig h).age.secrets or { }));
     expected = (lib.genAttrs hosts (_: [ ])) // {
       beyond = [
-        "cachix-key"
         "login-beyond"
-        "maestral"
         "openrouter-api-key"
       ];
     };
@@ -267,8 +265,6 @@ in
       && elem "agenixInstall" c.system.activationScripts.users.deps
       && !(c.system.preSwitchChecks ? occhima-password)
       && all (s: c.age.secrets.${s}.owner == "occhima") [
-        "cachix-key"
-        "maestral"
         "openrouter-api-key"
       ];
     expected = true;
