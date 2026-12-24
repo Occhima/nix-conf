@@ -25,6 +25,8 @@
         };
 
         home = {
+          # rage refuses to encrypt to, or decrypt from, classical recipients.
+          sessionVariables.AGE_PQC_REQUIRED = "YES";
           shellAliases = {
             pass = "passage";
           };
