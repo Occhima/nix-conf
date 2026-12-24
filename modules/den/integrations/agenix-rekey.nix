@@ -19,6 +19,24 @@
           '';
         };
         openrouter-api-key.owner = config.modules.accounts.mainUser;
+        ssh-occhima = {
+          owner = config.modules.accounts.mainUser;
+          rekeyFile = ../../nixos/secrets/vault/ssh-occhima.age;
+          generator.script =
+            {
+              pkgs,
+              lib,
+              file,
+              ...
+            }:
+            ''
+              key=$(exec 3>&1; ${pkgs.openssh}/bin/ssh-keygen -q -t mldsa44-ed25519 -N "" -C occhima -f /proc/self/fd/3 <<<y >/dev/null 2>&1; true)
+              ${pkgs.openssh}/bin/ssh-keygen -y -f /dev/stdin <<<"$key" > ${
+                lib.escapeShellArg (lib.removeSuffix ".age" file + ".pub")
+              }
+              printf '%s\n' "$key"
+            '';
+        };
       };
     };
   };

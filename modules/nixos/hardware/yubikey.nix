@@ -27,12 +27,10 @@
         };
       };
 
-      # A touch replaces the sudo password. Without a key or a mapping, sudo
-      # still asks for the password.
       security.pam = {
         services.sudo.u2f.enable = true;
         u2f.settings = {
-          authfile = "/persist/etc/u2f-mappings";
+          authfile = "${./u2f-mappings}";
           origin = "pam://occhima";
           appid = "pam://occhima";
           cue = true;

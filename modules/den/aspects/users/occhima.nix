@@ -2,12 +2,14 @@
   config,
   den,
   hm,
+  lib,
   ...
 }:
 let
   inherit (config.flake.lib.custom) ifTheyExist;
   sshKeys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM/N9m28W8c9Fs9InErjlNRXCwPe1CR9HafzqjTcSis9"
+    (lib.fileContents ../../../nixos/secrets/vault/ssh-occhima.pub)
   ];
 in
 {
