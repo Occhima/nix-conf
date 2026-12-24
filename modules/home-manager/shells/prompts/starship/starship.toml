@@ -4,95 +4,31 @@
 format = """
 $username\
 $hostname\
-$localip\
-$shlvl\
-$singularity\
-$kubernetes\
+$container\
 $directory\
-$vcsh\
-$fossil_branch\
+$fill\
+$nix_shell\
+$all\
+$cmd_duration\
+$fill\
 $git_branch\
 $git_commit\
 $git_state\
-$git_metrics\
 $git_status\
-$hg_branch\
-$pijul_channel\
-$docker_context\
-$package\
-$c\
-$cmake\
-$cobol\
-$daml\
-$dart\
-$deno\
-$dotnet\
-$elixir\
-$elm\
-$erlang\
-$fennel\
-$golang\
-$guix_shell\
-$haskell\
-$haxe\
-$helm\
-$java\
-$julia\
-$kotlin\
-$gradle\
-$lua\
-$nim\
-$nodejs\
-$ocaml\
-$opa\
-$perl\
-$php\
-$pulumi\
-$purescript\
-$python\
-$raku\
-$rlang\
-$red\
-$ruby\
-$rust\
-$scala\
-$swift\
-$terraform\
-$vlang\
-$vagrant\
-$zig\
-$buf\
-$nix_shell\
-$conda\
-$meson\
-$spack\
-$memory_usage\
-$aws\
-$gcloud\
-$openstack\
-$azure\
-$env_var\
-$crystal\
-$custom\
-$sudo\
-$cmd_duration\
 $line_break\
 $jobs\
-$battery\
-$time\
-$status\
-$os\
-$container\
-$shell\
 $character"""
 
 command_timeout = 2000
 scan_timeout = 2000
 
+[fill]
+symbol = " "
+
 [character]
-success_symbol = "󰘧"
-error_symbol = "✗ "
-vicmd_symbol = "❮ "
+success_symbol = "[❯](7)"
+error_symbol = "[❯](3)"
+vimcmd_symbol = "[❮](4)"
 
 ################################################################################
 ## Custom Commands
@@ -173,13 +109,13 @@ style = "bold red"
 
 [cmd_duration]
 min_time = 10_000  # Show command duration over 10,000 milliseconds (=10 sec)
-format = '\[[$duration]($style)\]'
-style = 'yellow'
+format = '[$duration]($style) '
+style = 'bright-black'
 
 [memory_usage]
-format = '\[$symbol[${ram}( | ${swap})]($style)\]'
+format = '[$symbol${ram}( | ${swap})]($style) '
 threshold = 70
-style = "bold dimmed white"
+style = "bright-black"
 disabled = false
 
 [time]
@@ -189,8 +125,8 @@ style = "bright-white"
 disabled = true
 
 [username]
-format = '\[[$user]($style)\]'
-style_user = "bold dimmed blue"
+format = '[$user]($style) '
+style_user = "bright-black"
 show_always = false
 
 [hostname]
@@ -202,7 +138,8 @@ disabled = true
 
 [directory]
 truncation_length = 5
-format = "[$path]($style)[$lock_symbol]($lock_style) "
+format = "[$path]($style)[$read_only]($read_only_style) "
+style = "bold 7"
 
 [directory.substitutions]
 "Documents" = " "
@@ -214,208 +151,207 @@ format = "[$path]($style)[$lock_symbol]($lock_style) "
 ## GIT
 ################################################################################
 [git_branch]
-format = '\[[$symbol$branch]($style)\]'
-symbol = '🌱 '
-style = "bold green"
+symbol = " "
+format = ' [$symbol$branch]($style)'
+style = "7"
 
 [git_state]
-format = '\[[\($state( $progress_current of $progress_total)\)]($style)\]'
+format = ' [$state( $progress_current/$progress_total)]($style)'
+style = "red"
 
 [git_status]
-conflicted = "⚔️ "
-ahead = "💨${count} "
-behind = "🐢${count} "
-diverged = "🔱 💨${ahead_count} 🐢${behind_count} "
-untracked = "🛤️ ${count} "
-stashed = "📦 "
-modified = "📝${count} "
-staged = "🗃️ ${count} "
-renamed = "📛${count} "
-deleted = "🗑️ ${count} "
-style = "bright-white"
-format = '\[ $all_status$ahead_behind\]'
-
+format = '([$conflicted$staged$modified$renamed$deleted$untracked$stashed$ahead_behind]($style))'
+style = "bright-black"
+conflicted = " !${count}"
+staged = " +${count}"
+modified = " ~${count}"
+renamed = " r${count}"
+deleted = " -${count}"
+untracked = " ?${count}"
+stashed = " *${count}"
+ahead = " ↑ ${count}"
+behind = " ↓ ${count}"
+diverged = " ↑ ${ahead_count} ↓ ${behind_count}"
 
 [git_commit]
 commit_hash_length = 8
-style = "bold white"
-tag_symbol = '🔖 '
+format = ' [$hash$tag]($style)'
+style = "bright-black"
+tag_symbol = ' '
 disabled = false
 
 ################################################################################
 ## Languages & Tools
 ################################################################################
 [aws]
-format = '\[[$symbol($profile)(\($region\))(\[$duration\])]($style)\]'
+format = '[$symbol($profile)(\($region\))(\[$duration\])](bright-black) '
 symbol = '󰅟 '
-style = "yellow"
 
 [bun]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [c]
-format = '\[[$symbol($version(-$name))]($style)\]'
+format = '[$symbol($version(-$name))](bright-black) '
 
 [cmake]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [cobol]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [conda]
-format = '\[[$symbol$environment]($style)\]'
+format = '[$symbol$environment](bright-black) '
 
 [crystal]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [daml]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [dart]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [deno]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [docker_context]
-format = '\[[$symbol$context]($style)\]'
+format = '[$symbol$context](bright-black) '
 
 [dotnet]
-format = '\[[$symbol($version)(🎯 $tfm)]($style)\]'
+format = '[$symbol($version)(🎯 $tfm)](bright-black) '
 
 [elixir]
-format = '\[[$symbol($version \(OTP $otp_version\))]($style)\]'
+format = '[$symbol($version \(OTP $otp_version\))](bright-black) '
 
 [elm]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [erlang]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [fennel]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [fossil_branch]
-format = '\[[$symbol$branch]($style)\]'
+format = '[$symbol$branch](bright-black) '
 
 [gcloud]
-format = '\[[$symbol$account(@$domain)(\($region\))]($style)\]'
+format = '[$symbol$account(@$domain)(\($region\))](bright-black) '
 
 [golang]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [gradle]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [guix_shell]
-format = '\[[$symbol]($style)\]'
+format = '[$symbol](bright-black) '
 
 [haskell]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [haxe]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [helm]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [hg_branch]
-format = '\[[$symbol$branch]($style)\]'
+format = '[$symbol$branch](bright-black) '
 
 [java]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [julia]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [kotlin]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [kubernetes]
-format = '\[[$symbol$context( \($namespace\))]($style)\]'
+format = '[$symbol$context( \($namespace\))](bright-black) '
 
 [lua]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [meson]
-format = '\[[$symbol$project]($style)\]'
+format = '[$symbol$project](bright-black) '
 
 [nim]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [nix_shell]
-format = '\[[$symbol$state( \($name\))]($style)\]'
+symbol = "  "
+format = '[$symbol$name](bright-black) '
 
 [nodejs]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [ocaml]
-format = '\[[$symbol($version)(\($switch_indicator$switch_name\))]($style)\]'
+format = '[$symbol($version)(\($switch_indicator$switch_name\))](bright-black) '
 
 [opa]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [openstack]
-format = '\[[$symbol$cloud(\($project\))]($style)\]'
+format = '[$symbol$cloud(\($project\))](bright-black) '
 
 [os]
-format = '\[[$symbol]($style)\]'
+format = '[$symbol](bright-black) '
 
 [package]
-format = '\[[$symbol$version]($style)\]'
+format = '[$symbol$version](bright-black) '
 
 [perl]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [php]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [pijul_channel]
-format = '\[[$symbol$channel]($style)\]'
+format = '[$symbol$channel](bright-black) '
 
 [pulumi]
-format = '\[[$symbol$stack]($style)\]'
+format = '[$symbol$stack](bright-black) '
 
 [purescript]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [python]
-format = '\[[${symbol}${pyenv_prefix}(${version})(\($virtualenv\))]($style)\]'
-style = "bold green"
+format = '[${symbol}${pyenv_prefix}(${version})(\($virtualenv\))](bright-black) '
 
 [raku]
-format = '\[[$symbol($version-$vm_version)]($style)\]'
+format = '[$symbol($version-$vm_version)](bright-black) '
 
 [red]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [ruby]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [rust]
-format = '\[[$symbol($version)]($style)\]'
-style = "bold green"
+format = '[$symbol($version)](bright-black) '
 
 [scala]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [spack]
-format = '\[[$symbol$environment]($style)\]'
+format = '[$symbol$environment](bright-black) '
 
 [sudo]
-format = '\[[as $symbol]\]'
+format = '[as $symbol] '
 
 [swift]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [terraform]
-format = '\[[$symbol$workspace]($style)\]'
+format = '[$symbol$workspace](bright-black) '
 
 [vagrant]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [vlang]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '
 
 [zig]
-format = '\[[$symbol($version)]($style)\]'
+format = '[$symbol($version)](bright-black) '

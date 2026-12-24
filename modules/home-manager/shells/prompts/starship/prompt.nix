@@ -13,8 +13,7 @@
         programs.starship = {
           package = pkgs.starship;
           enable = true;
-
-          # is this file to big?
+          presets = [ "nerd-font-symbols" ];
           settings = importTOML ./starship.toml;
         };
       };
