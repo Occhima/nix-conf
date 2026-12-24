@@ -15,7 +15,7 @@ nix develop -c just prepare-password beyond &&
   sudo nixos-rebuild test --flake .#beyond
 ```
 
-The recipe compares the SSH host key in `/persist/etc/ssh` with `host.pub`.
+The recipe compares the agenix host key in `/persist/var/lib/agenix` with `host.pub`.
 On first use, `agenix generate` encrypts a yescrypt hash as
 `modules/den/aspects/hosts/beyond/login.age`. `agenix rekey` prepares the
 machine copy in `modules/nixos/secrets/rekeyed/beyond/`. Both are staged.
@@ -51,9 +51,9 @@ sudo nix run .#disko -- --mode destroy,format,mount --flake ".#$host"
 ```
 
 When replacing Beyond, **before installation** securely restore the matching
-private host key to `/mnt/persist/etc/ssh/ssh_host_ed25519_key` (root, 0600)
-or provision a fresh Ed25519 host key there. For a new key, verify its
-fingerprint on the machine, update and stage only the public key in
+private host key to `/mnt/persist/var/lib/agenix/host.key` (root, 0600)
+or create a fresh one there with `age-keygen`. For a new key, stage only the
+output of `age-keygen -y` in
 `modules/den/aspects/hosts/beyond/host.pub` and have the master identity
 available for rekeying. Keep the original encrypted files until recovery works.
 

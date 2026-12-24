@@ -52,11 +52,15 @@ in
           description = "Paths to master SSH public keys (e.g., YubiKey identities)";
           example = [ "./identity/yubi-identity.pub" ];
           default = [
-            (identityDir + "/yubi-id.pub")
+            {
+              identity = identityDir + "/yubi-id.pub";
+              # agenix-rekey only infers classical YubiKey recipients
+              pubkey = lib.fileContents (identityDir + "/yubi-id.recipient");
+            }
           ];
         };
         extraPub = mkOption {
-          default = [ ];
+          default = [ (identityDir + "/backup.pub") ];
           description = "Additional public keys to use for encryption, mostly backup keys";
         };
       };
@@ -74,7 +78,7 @@ in
             };
 
             identityPaths = [
-              "${optionalString persist "/persist"}/etc/ssh/ssh_host_ed25519_key"
+              "${optionalString persist "/persist"}/var/lib/agenix/host.key"
             ];
           };
         }

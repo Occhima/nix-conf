@@ -4,44 +4,12 @@
       config,
       pkgs,
       lib,
-      osConfig ? { },
       ...
     }:
     let
-      inherit (lib) getExe mkIf;
-      storeSettings = config.programs.password-store;
-      hasYubikeySupport = osConfig.services.yubikey-agent.enable or false;
-
+      inherit (lib) getExe;
       agePackage = pkgs.rage;
       passageRoot = "${config.xdg.configHome}/secrets";
-
-      passage-yubikey-update = pkgs.writeShellApplication {
-        name = "passage-yubikey-update";
-        runtimeInputs = [
-          pkgs.age-plugin-yubikey
-        ];
-        text =
-          # bash
-          ''
-            if ! [[ -d "${storeSettings.settings.PASSAGE_DIR}" ]]; then
-                  echo >&2 "Error: ${storeSettings.settings.PASSAGE_DIR} must be created manually."
-                  exit 1
-            fi
-
-            identitiesFile="${storeSettings.settings.PASSAGE_IDENTITIES_FILE}"
-            recipientsFile="${storeSettings.settings.PASSAGE_RECIPIENTS_FILE}"
-
-
-            mkdir -p "$(dirname "$identitiesFile")";
-            mkdir -p "$(dirname "$recipientsFile")";
-
-            age-plugin-yubikey --identity >> "$identitiesFile"
-            echo >&2 "Updated $identitiesFile"
-
-            age-plugin-yubikey --list >> "$recipientsFile"
-            echo >&2 "Updated $recipientsFile"
-          '';
-      };
     in
     {
       config = {
@@ -60,10 +28,6 @@
           shellAliases = {
             pass = "passage";
           };
-
-          packages = mkIf hasYubikeySupport [
-            passage-yubikey-update
-          ];
         };
       };
     };

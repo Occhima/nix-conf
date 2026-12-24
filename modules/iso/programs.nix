@@ -20,7 +20,9 @@
         inherit (pkgs)
           vim
           pciutils
+          age
           age-plugin-yubikey
+          age-plugin-fido2-hmac
           disko
           nix-output-monitor
           ;

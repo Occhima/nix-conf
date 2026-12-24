@@ -274,6 +274,21 @@ in
     expected = true;
   };
 
+  "beyond secrets use only post-quantum recipients" = {
+    expr =
+      let
+        inherit ((hostConfig "beyond").age) identityPaths rekey;
+        backups = concatMap (f: lib.splitString "\n" (lib.fileContents f)) rekey.extraEncryptionPubkeys;
+      in
+      identityPaths == [ "/persist/var/lib/agenix/host.key" ]
+      && hasPrefix "age1pq1" rekey.hostPubkey
+      && all (m: hasPrefix "age1tagpq1" m.pubkey) rekey.masterIdentities
+      && lib.length backups == 2
+      && all (hasPrefix "age1pq1") backups
+      && !(elem (lib.trim rekey.hostPubkey) backups);
+    expected = true;
+  };
+
   "logins and daemon trust stay separate from application secrets" = {
     expr =
       all (

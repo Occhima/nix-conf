@@ -116,8 +116,8 @@ prepare-password host=`uname -n` root="":
     esac
     if [[ $host == beyond ]]; then
       dir=modules/den/aspects/hosts/beyond
-      pub=$(sudo ssh-keygen -y -P '' -f "$root/persist/etc/ssh/ssh_host_ed25519_key" | cut -d' ' -f1,2)
-      [[ $pub == "$(cut -d' ' -f1,2 "$dir/host.pub")" ]] || { echo "Beyond host key mismatch." >&2; exit 1; }
+      pub=$(sudo age-keygen -y "$root/persist/var/lib/agenix/host.key")
+      [[ $pub == "$(< "$dir/host.pub")" ]] || { echo "Beyond host key mismatch." >&2; exit 1; }
       if [[ ! -e $dir/login.age && ! -L $dir/login.age ]]; then
         agenix generate -a "$dir/login.age" || { rm -f -- "$dir/login.age"; exit 1; }
       fi
@@ -201,8 +201,8 @@ partition-install host disk device hostkey="":
     trap 'sudo rm -r -- "$stage"' EXIT
     if [[ $host == beyond ]]; then
       key={{quote(hostkey)}}
-      [[ -n $key ]] || { echo "Pass the target SSH host key as the fourth argument." >&2; exit 2; }
-      path=/persist/etc/ssh/ssh_host_ed25519_key
+      [[ -n $key ]] || { echo "Pass the target agenix host key as the fourth argument." >&2; exit 2; }
+      path=/persist/var/lib/agenix/host.key
       sudo install -Dm600 -o root -g root -- "$key" "$stage$path"
     fi
     just prepare-password "$host" "$stage"

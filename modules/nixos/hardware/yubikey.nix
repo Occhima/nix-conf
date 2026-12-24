@@ -30,7 +30,9 @@
       environment.systemPackages = with pkgs; [
         yubikey-manager
         # yubikey-personalization-gui
+        age
         age-plugin-yubikey
+        age-plugin-fido2-hmac
         yubico-piv-tool
         pam_u2f
       ];
