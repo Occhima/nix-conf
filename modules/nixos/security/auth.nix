@@ -18,7 +18,7 @@
               Defaults lecture = never
               Defaults pwfeedback
               Defaults env_keep += "EDITOR PATH DISPLAY"
-              Defaults timestamp_timeout = 300
+              Defaults timestamp_timeout = 5
             '';
           };
 
