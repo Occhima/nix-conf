@@ -27,7 +27,6 @@
         home = {
           shellAliases = {
             pass = "passage";
-            pass-usbc = "PASSAGE_IDENTITIES_FILE=${config.home.homeDirectory}/pq-keys/B.identity passage";
           };
         };
       };
