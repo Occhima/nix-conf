@@ -6,7 +6,12 @@
   ];
 
   flake.modules.homeManager.dropbox =
-    { pkgs, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       ignoreRules = pkgs.writeText "rules.dropboxignore" ''
         **/.venv/
@@ -22,33 +27,18 @@
       '';
     in
     {
-      # Only the CLI: pkgs.dropbox ships a daemon with the same binary name.
-      home.packages = [ pkgs.dropbox-cli ];
-
       home.activation.dropboxIgnore = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         if [ -d "$HOME/Dropbox" ]; then
           run install -m 644 ${ignoreRules} "$HOME/Dropbox/rules.dropboxignore"
         fi
       '';
 
-      # Home Manager's services.dropbox syncs into ~/.dropbox-hm, not ~/Dropbox.
-      systemd.user.services.dropbox = {
-        Unit = rec {
-          Description = "Dropbox";
-          After = [ "graphical-session.target" ];
-          Requires = After;
-        };
+      services.dropbox.enable = true;
 
-        Service = {
-          # Without a display the daemon prints the account link URL instead of opening a window.
-          Environment = [ "DISPLAY=" ];
-          ExecStart = "${pkgs.dropbox}/bin/dropbox";
-          Nice = 10;
-          Restart = "on-failure";
-          RestartSec = "5s";
-        };
-
-        Install.WantedBy = [ "graphical-session.target" ];
+      # The module runs the daemon in ~/.dropbox-hm, which would ignore the existing ~/Dropbox.
+      systemd.user.services.dropbox.Service = {
+        Environment = lib.mkForce [ "DISPLAY=" ];
+        PIDFile = lib.mkForce "${config.home.homeDirectory}/.dropbox/dropbox.pid";
       };
     };
 }
