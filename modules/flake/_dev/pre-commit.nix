@@ -5,7 +5,10 @@
     pre-commit = {
       check.enable = true;
       settings = {
-        excludes = [ "^_sources/.*.nix$" ];
+        excludes = [
+          "^_sources/.*.nix$"
+          "\\.age$"
+        ];
 
         hooks = {
           # deadnix runs in treefmt (single implementation, CI gate via
