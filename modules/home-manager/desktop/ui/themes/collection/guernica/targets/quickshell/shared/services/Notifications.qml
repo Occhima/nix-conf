@@ -26,13 +26,6 @@ Singleton {
         ? "notifications-disabled-symbolic"
         : "preferences-system-notifications-symbolic"
 
-    function isSuppressed(notification: Notification): bool {
-        const source = `${notification.appName} ${notification.desktopEntry}`.toLowerCase();
-        const syncError = notification.summary.trim().toLowerCase() === "sync error";
-        const failedUpload = notification.body.trim().toLowerCase().startsWith("could not upload");
-        return syncError && (source.includes("maestral") || failedUpload);
-    }
-
     function remember(notification: Notification): void {
         items = [
             notification,
@@ -174,10 +167,6 @@ Singleton {
             persistenceSupported: true
 
             onNotification: notification => {
-                if (root.isSuppressed(notification)) {
-                    notification.dismiss();
-                    return;
-                }
                 if (notification.transient && (root.dnd || notification.lastGeneration)) {
                     notification.expire();
                     return;

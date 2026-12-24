@@ -89,8 +89,7 @@ in
       personal-data.includes = map hm [
         "xdg"
         "persistence"
-        "maestral"
-        "maestral-service"
+        "dropbox"
       ];
 
       ai.includes = [
