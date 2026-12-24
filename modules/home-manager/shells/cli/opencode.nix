@@ -13,7 +13,6 @@
       config = {
         programs.opencode = {
           enable = true;
-          # "unslop" is already taken by the mshumer skill in topics/ai/skills
           skills.unslop-ui = "${heydamirUnslop}/skills/unslop";
           tui = lib.mkForce { };
           enableMcpIntegration = true;
@@ -24,6 +23,7 @@
             plugin = [
               "oh-my-openagent@latest"
               "opencode-claude-auth@latest"
+              "@joe-broadhead/opencode-mem"
               "opencode-goal-plugin@latest"
               # "opencode-openai-codex-auth@latest"
               "@mohak34/opencode-notifier"
