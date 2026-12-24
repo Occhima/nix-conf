@@ -1,0 +1,118 @@
+dialog > headerbar,
+filechooser {
+  font-family: "Iosevka Nerd Font";
+}
+
+dialog > headerbar {
+  min-height: 48px;
+  padding: 0 8px;
+  border: none;
+  box-shadow: none;
+  background: @window_bg_color;
+}
+
+dialog > headerbar .title,
+dialog > headerbar button,
+filechooser button {
+  font-weight: 400;
+}
+
+dialog > headerbar button.suggested-action {
+  color: @window_fg_color;
+  background: alpha(@window_fg_color, 0.12);
+}
+
+dialog > headerbar button.suggested-action:hover {
+  background: alpha(@window_fg_color, 0.2);
+}
+
+dialog > headerbar button.suggested-action:disabled {
+  color: alpha(@window_fg_color, 0.55);
+  background: none;
+}
+
+dialog > headerbar .title,
+dialog > headerbar button image,
+filechooser placessidebar row image {
+  color: alpha(@window_fg_color, 0.55);
+}
+
+filechooser paned > separator,
+filechooser placessidebar separator {
+  background: none;
+}
+
+filechooser #pathbarbox,
+filechooser actionbar > revealer > box {
+  border-color: transparent;
+}
+
+filechooser placessidebar,
+filechooser placessidebar list,
+filechooser actionbar > revealer > box {
+  background: @window_bg_color;
+}
+
+filechooser placessidebar row {
+  min-height: 32px;
+  margin: 2px 8px;
+  border-radius: 7px;
+}
+
+filechooser placessidebar row > revealer {
+  padding: 0 8px;
+}
+
+filechooser placessidebar row:hover {
+  background: alpha(@window_fg_color, 0.1);
+}
+
+filechooser placessidebar row:selected,
+filechooser treeview.view:selected {
+  color: @window_fg_color;
+  background: alpha(@window_fg_color, 0.12);
+}
+
+filechooser .path-bar button {
+  border: none;
+  box-shadow: none;
+  color: alpha(@window_fg_color, 0.55);
+  background: none;
+}
+
+filechooser .path-bar button:hover,
+filechooser .path-bar button:checked {
+  color: @window_fg_color;
+}
+
+filechooser scrolledwindow {
+  margin: 0 8px;
+}
+
+filechooser treeview.view {
+  outline: none;
+}
+
+dialog > headerbar button:not(.suggested-action):not(.destructive-action),
+filechooser actionbar button {
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+
+dialog > headerbar button:not(.suggested-action):not(.destructive-action):hover,
+dialog
+  > headerbar
+  button:not(.suggested-action):not(.destructive-action):checked,
+filechooser actionbar button:hover {
+  background: alpha(@window_fg_color, 0.1);
+}
+
+filechooser treeview.view header button {
+  border-color: transparent;
+}
+
+filechooser .path-bar button box image {
+  margin-right: -22px;
+  opacity: 0;
+}
