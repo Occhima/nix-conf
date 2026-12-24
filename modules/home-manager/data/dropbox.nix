@@ -35,7 +35,6 @@
 
       services.dropbox.enable = true;
 
-      # The module runs the daemon in ~/.dropbox-hm, which would ignore the existing ~/Dropbox.
       systemd.user.services.dropbox.Service = {
         Environment = lib.mkForce [ "DISPLAY=" ];
         PIDFile = lib.mkForce "${config.home.homeDirectory}/.dropbox/dropbox.pid";

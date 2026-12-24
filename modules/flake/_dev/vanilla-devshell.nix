@@ -12,11 +12,9 @@
       inherit (self'.packages) install-tools;
       nixConfig = builtins.toFile "nix.conf" ''
         warn-dirty = false
-        http2 = true
         experimental-features = nix-command flakes ${
           if pkgs.stdenv.hostPlatform.isLinux then "pipe-operator" else "pipe-operators"
         }
-        use-xdg-base-directories = true
       '';
       nix-unit = inputs'.nix-unit.packages.default;
       deploy-rs = inputs'.deploy-rs.packages.deploy-rs;
