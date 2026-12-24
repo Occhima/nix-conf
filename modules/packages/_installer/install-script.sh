@@ -21,7 +21,7 @@ row() { printf '%-9s %s\n' "$1" "$2"; }
 # Everything mounted (or used as swap) from the target disks, one per line.
 mounts() {
   lsblk -J -o MOUNTPOINTS "${disks[@]}" |
-    jq -r '.blockdevices[] | recurse(.children[]?) | .mountpoints[]? // empty'
+  jq -r '.blockdevices[] | recurse(.children[]?) | .mountpoints[]? // empty'
 }
 
 times=()

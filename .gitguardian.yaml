@@ -1,0 +1,5 @@
+version: 2
+secret:
+  ignored_matches:
+    - name: occhima-password check in users/occhima.nix, not a password
+      match: b8ac1a3538ed488221c3ced9b9e42272a3629c8310b8020b158158a9b444bb28

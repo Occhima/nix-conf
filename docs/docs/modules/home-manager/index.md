@@ -17,7 +17,7 @@ Zellij and OpenCode keep their own aspects so Guernica can detect them.
 | Wayland UI  | `hyprland` (merged from many fragment files), `niri`, `quickshell-runtime`, `caelestia-dock`, `waybar-dock`, `anyrun`, `rofi`, `hyprlock`, `mako-notifier`, `wlogout` |
 | Themes      | `themes-stylix`, `themes-guernica` (targets merge from `targets/`)                                                                                                    |
 | Apps        | `flatpak`, `spotify`, `discord`, `calibre`, `grimblast`, `flameshot`, `lutris`                                                                                        |
-| Services    | `espanso`, `podman`, `dropbox`, `cachix`, `clipboard`                                                                                                                |
+| Services    | `espanso`, `podman`, `dropbox`, `cachix`, `clipboard`                                                                                                                 |
 | Topics      | `web`, `data`, `ai`, `opensky`, `dev`, `science`, `finance`, `pentesting`                                                                                             |
 
 A module that reads host config takes `osConfig ? { }`, so it also evaluates
