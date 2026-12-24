@@ -1,10 +1,20 @@
 {
   flake.modules.homeManager.opencode =
-    { lib, ... }:
+    { lib, pkgs, ... }:
+    let
+      heydamirUnslop = pkgs.fetchFromGitHub {
+        owner = "heydamir";
+        repo = "unslop";
+        rev = "7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd";
+        hash = "sha256-onlF8w/G19yL3MmaMkrnzWuy9pwCxE+ydWaqx/1LbyE=";
+      };
+    in
     {
       config = {
         programs.opencode = {
           enable = true;
+          # "unslop" is already taken by the mshumer skill in topics/ai/skills
+          skills.unslop-ui = "${heydamirUnslop}/skills/unslop";
           tui = lib.mkForce { };
           enableMcpIntegration = true;
 
