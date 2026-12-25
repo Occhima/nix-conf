@@ -28,7 +28,6 @@
 
           sessionVariables = {
             FLAKE = config.modules.home.flakePath;
-            NH_FLAKE = config.modules.home.flakePath;
             SYSTEMD_PAGERSECURE = "true";
             DO_NOT_TRACK = 1;
           };
@@ -57,6 +56,10 @@
 
         # FIXME: Don't know why, home-manager not available in path
         programs.home-manager.enable = true;
+        programs.nh = {
+          enable = true;
+          flake = config.modules.home.flakePath;
+        };
         systemd.user.startServices = "sd-switch";
       };
     };
