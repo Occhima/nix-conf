@@ -2,21 +2,22 @@
   config,
   den,
   hm,
-  lib,
   ...
 }:
 let
   inherit (config.flake.lib.custom) ifTheyExist;
-  sshKeys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM/N9m28W8c9Fs9InErjlNRXCwPe1CR9HafzqjTcSis9"
-    (lib.fileContents ../../../nixos/secrets/vault/ssh-occhima.pub)
-  ];
+  authorizedKeys = {
+    keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM/N9m28W8c9Fs9InErjlNRXCwPe1CR9HafzqjTcSis9"
+    ];
+    keyFiles = [ ../../../nixos/secrets/vault/ssh-occhima.pub ];
+  };
 in
 {
   den.aspects.occhima-server = {
     includes = [ den.batteries.define-user ];
     user = {
-      openssh.authorizedKeys.keys = sshKeys;
+      openssh = { inherit authorizedKeys; };
       extraGroups = [ "wheel" ];
       hashedPasswordFile = "/var/lib/nixos/occhima.hash";
     };
@@ -35,7 +36,7 @@ in
           );
         linger = true;
 
-        openssh.authorizedKeys.keys = sshKeys;
+        openssh = { inherit authorizedKeys; };
         extraGroups = ifTheyExist osConfig [
           "systemd-journal"
           "audio"

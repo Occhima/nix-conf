@@ -28,6 +28,7 @@ in
     {
       config,
       lib,
+      pkgs,
       ...
     }:
     let
@@ -71,6 +72,11 @@ in
           age = {
             rekey = {
               inherit secretsDir;
+              generatedSecretsDir = secretsDir;
+              agePlugins = with pkgs; [
+                age-plugin-fido2-hmac
+                age-plugin-yubikey
+              ];
               storageMode = mkDefault "local";
               localStorageDir = rekeyedDir + "/${config.networking.hostName}";
               extraEncryptionPubkeys = cfg.extraPub;

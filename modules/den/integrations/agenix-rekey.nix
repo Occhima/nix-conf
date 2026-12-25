@@ -21,7 +21,6 @@
         openrouter-api-key.owner = config.modules.accounts.mainUser;
         ssh-occhima = {
           owner = config.modules.accounts.mainUser;
-          rekeyFile = ../../nixos/secrets/vault/ssh-occhima.age;
           generator.script =
             {
               pkgs,
