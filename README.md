@@ -7,7 +7,8 @@ a GPU server, a WSL box, an installer ISO and my phone.
 
 ![bar](docs/screenshots/bar.webp)
 
-Hyprland, a Quickshell bar I wrote (`ukishima`), and a theme called Guernica.
+Hyprland, a Quickshell bar based on the design of
+[Ukishima](https://github.com/amanhex/ukishima), and a theme called Guernica.
 
 ## Layout
 
@@ -129,3 +130,11 @@ OpenCode reads the OpenRouter key from its agenix file at runtime.
 ## Docs
 
 `docs/` has short guides for adding a host or user and for installing.
+
+## Credits
+
+The bar's name and design come from [Ukishima](https://github.com/amanhex/ukishima)
+by [amanhex](https://github.com/amanhex), which is built on
+[Ricelin](https://github.com/Gakuseei/Ricelin) by
+[Gakuseei](https://github.com/Gakuseei). The QML here is a separate implementation
+for the Guernica theme.
