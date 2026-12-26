@@ -12,7 +12,6 @@
       hardware.gpgSmartcards.enable = true;
       services = {
         pcscd.enable = true;
-        yubikey-agent.enable = true;
 
         udev.packages = with pkgs; [
           yubikey-personalization
