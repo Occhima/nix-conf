@@ -18,18 +18,14 @@
           package = pkgs.passage;
           settings = {
             PASSAGE_DIR = "${passageRoot}/store";
+            AGE_PQC_REQUIRED = "YES";
             PASSAGE_AGE = getExe agePackage;
             PASSAGE_IDENTITIES_FILE = "${passageRoot}/identities";
             PASSAGE_RECIPIENTS_FILE = "${passageRoot}/store/.age-recipients";
           };
         };
 
-        home = {
-          sessionVariables.AGE_PQC_REQUIRED = "YES";
-          shellAliases = {
-            pass = "passage";
-          };
-        };
+        home.shellAliases.pass = "passage";
       };
     };
 }

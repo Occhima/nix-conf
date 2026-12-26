@@ -13,10 +13,7 @@
       ...
     }:
     let
-      inherit (lib)
-        mkDefault
-        optionals
-        ;
+      inherit (lib) mkDefault;
     in
     {
       nixpkgs.config.cudaSupport = true;
@@ -25,7 +22,6 @@
       hardware = {
         graphics = {
           extraPackages = with pkgs; [
-            nvidia-vaapi-driver
             libva-vdpau-driver
             libvdpau-va-gl
             # Add CUDA packages to system graphics packages
@@ -51,10 +47,6 @@
       boot = {
         blacklistedKernelModules = [
           "i2c_nvidia_gpu"
-        ];
-        kernelParams = optionals (builtins.elem "nvidia" config.services.xserver.videoDrivers) [
-          "nvidia-drm.modeset=1"
-          "nvidia_drm.fbdev=1"
         ];
       };
 

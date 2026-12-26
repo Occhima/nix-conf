@@ -17,7 +17,7 @@
             };
 
             keymap = {
-              manager = {
+              mgr = {
                 prepend_keymap = [
                   {
                     on = "T";
@@ -46,21 +46,14 @@
               plugin = {
                 prepend_fetchers = [
                   {
-                    id = "git";
-                    name = "*";
+                    url = "*";
                     run = "git";
+                    group = "git";
                   }
                   {
-                    id = "git";
-                    name = "*/";
+                    url = "*/";
                     run = "git";
-                  }
-                ];
-
-                prepend_previewers = [
-                  {
-                    name = "*/";
-                    run = "eza-preview";
+                    group = "git";
                   }
                 ];
               };

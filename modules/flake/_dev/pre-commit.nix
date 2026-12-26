@@ -3,7 +3,6 @@
 
   perSystem =
     {
-      config,
       pkgs,
       lib,
       ...
@@ -51,15 +50,10 @@
               ];
             };
 
-            treefmt = {
-              enable = true;
-              package = config.treefmt.build.wrapper;
-            };
+            treefmt.enable = true;
 
             ggshield = {
               enable = true;
-              name = "ggshield";
-              package = pkgs.ggshield;
               entry = "${lib.getExe pkgs.ggshield} secret scan pre-push";
               pass_filenames = false;
               stages = [ "pre-push" ];

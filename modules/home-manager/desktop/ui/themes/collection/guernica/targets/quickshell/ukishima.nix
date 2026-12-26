@@ -115,23 +115,6 @@ in
     let
       ipcCommand = page: lib.escapeShellArgs (ipcArgs config page);
 
-      cliphistWatcher = type: {
-        name = "guernica-cliphist-${type}";
-        value = {
-          Unit = {
-            Description = "Guernica ${type} clipboard history";
-            PartOf = [ "graphical-session.target" ];
-            After = [ "graphical-session.target" ];
-          };
-          Service = {
-            ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste --type ${type} --watch ${lib.getExe pkgs.cliphist} store";
-            Restart = "on-failure";
-            RestartSec = 1;
-          };
-          Install.WantedBy = [ "graphical-session.target" ];
-        };
-      };
-
       qs-ai-voice = pkgs.writeShellApplication {
         name = "qs-ai-voice";
         runtimeInputs = [
@@ -154,18 +137,12 @@ in
 
       home.packages = with pkgs; [
         brightnessctl
-        cliphist
         qs-ai-voice
         lucide
         wl-clipboard
       ];
 
-      systemd.user.services = lib.listToAttrs (
-        map cliphistWatcher [
-          "text"
-          "image"
-        ]
-      );
+      services.cliphist.enable = true;
 
       wayland.windowManager.hyprland.settings =
         hyprlandLib.mkBinds config.wayland.windowManager.hyprland.configType

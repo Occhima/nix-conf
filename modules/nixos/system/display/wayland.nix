@@ -38,16 +38,9 @@ in
           wl-clipboard
         ];
 
-        systemd.services.seatd = {
+        services.seatd = {
           enable = true;
-          description = "Seat management daemon";
-          script = "${lib.getExe pkgs.seatd} -g wheel";
-          serviceConfig = {
-            Type = "simple";
-            Restart = "always";
-            RestartSec = "1";
-          };
-          wantedBy = [ "multi-user.target" ];
+          group = "wheel";
         };
 
         security.pam.loginLimits = [

@@ -43,11 +43,9 @@
         "dotnet"
         ".*.exe"
         "java.*"
-        "pipewire(.*)"
         "nix"
         "npm"
         "node"
-        "pipewire(.*)"
       ];
     in
     {
@@ -65,9 +63,9 @@
           extraArgs = [
             "-g"
             "--avoid"
-            "'^(${avoid})$'" # things that we want to avoid killing
+            "^(${avoid})$" # things that we want to avoid killing
             "--prefer"
-            "'^(${prefer})$'" # things we want to remove fast
+            "^(${prefer})$" # things we want to remove fast
           ];
 
           # we should ideally write the logs into a designated log file; or even better, to the journal

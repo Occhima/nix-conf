@@ -5,7 +5,6 @@
 
   flake.modules.homeManager.computer-use-linux =
     {
-      config,
       lib,
       self',
       ...
@@ -34,18 +33,6 @@
         enabledPlugins.${plugin} = true;
       };
 
-      programs.codex.settings = {
-        marketplaces.computer-use-linux = {
-          source_type = "local";
-          source = marketplace;
-        };
-        plugins.${plugin}.enabled = true;
-      };
-
-      home.activation.codexComputerUseLinux = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-        CODEX_HOME=${config.home.sessionVariables.CODEX_HOME} \
-          run ${getExe config.programs.codex.package} plugin add ${plugin} >/dev/null \
-          || echo "codex plugin add ${plugin} failed" >&2
-      '';
+      programs.codex.plugins = [ "${marketplace}/plugins/computer-use-linux" ];
     };
 }

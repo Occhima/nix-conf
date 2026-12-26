@@ -8,7 +8,6 @@
     }:
     let
       inherit (lib) concatStringsSep;
-      accountsCfg = config.modules.accounts;
 
       sessionData = config.services.displayManager.sessionData.desktops;
       sessionPath = concatStringsSep ":" [
@@ -33,13 +32,8 @@
       config = {
         services.greetd = {
           enable = true;
-
-          settings = {
-            default_session = {
-              user = accountsCfg.mainUser or "greeter";
-              command = tuigreetCommand;
-            };
-          };
+          useTextGreeter = true;
+          settings.default_session.command = tuigreetCommand;
         };
       };
     };

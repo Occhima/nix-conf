@@ -16,18 +16,14 @@
           settings."*" = {
             HashKnownHosts = true;
             Compression = true;
-            IdentityFile = lib.mkIf (secrets ? ssh-occhima) [
-              secrets.ssh-occhima.path
-              "~/.ssh/id_ed25519"
-            ];
+            IdentityFile = lib.mkIf (secrets ? ssh-occhima) secrets.ssh-occhima.path;
           };
 
-          # TODO...
-          # settings."github.com" = mkIf hasAgeKeys {
-          #   User = "git";
-          #   HostName = "github.com";
-          #   IdentityFile = osConfig.age.secrets.github.path;
-          # };
+          settings."github.com" = lib.mkIf (secrets ? ssh-git) {
+            User = "git";
+            IdentityFile = secrets.ssh-git.path;
+            IdentitiesOnly = true;
+          };
         };
       };
     };

@@ -121,9 +121,6 @@
             # ignore access time updates on files
             "rootflags=noatime"
 
-            # linux security modules
-            "lsm=landlock,lockdown,yama,integrity,apparmor,bpf,tomoyo,selinux"
-
             # prevent the kernel from blanking plymouth out of the fb
             "fbcon=nodefer"
           ];

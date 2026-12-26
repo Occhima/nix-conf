@@ -239,12 +239,13 @@ in
     expected = true;
   };
 
-  "only beyond receives the OpenRouter key, the SSH key and a login hash" = {
+  "only beyond receives the OpenRouter key, the SSH keys and a login hash" = {
     expr = lib.genAttrs hosts (h: attrNames ((hostConfig h).age.secrets or { }));
     expected = (lib.genAttrs hosts (_: [ ])) // {
       beyond = [
         "login-beyond"
         "openrouter-api-key"
+        "ssh-git"
         "ssh-occhima"
       ];
     };
@@ -267,6 +268,7 @@ in
       && !(c.system.preSwitchChecks ? occhima-password)
       && all (s: c.age.secrets.${s}.owner == "occhima") [
         "openrouter-api-key"
+        "ssh-git"
         "ssh-occhima"
       ];
     expected = true;
@@ -410,7 +412,7 @@ in
       in
       admin.isNormalUser
       && elem "wheel" admin.extraGroups
-      && admin.openssh.authorizedKeys.keys != [ ]
+      && (with admin.openssh.authorizedKeys; keys ++ keyFiles) != [ ]
       && admin.initialPassword == null
       && admin.hashedPasswordFile != null
       && c.security.sudo.wheelNeedsPassword;
