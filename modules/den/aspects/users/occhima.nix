@@ -2,16 +2,12 @@
   config,
   den,
   hm,
+  self,
   ...
 }:
 let
   inherit (config.flake.lib.custom) ifTheyExist;
-  authorizedKeys = {
-    keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM/N9m28W8c9Fs9InErjlNRXCwPe1CR9HafzqjTcSis9"
-    ];
-    keyFiles = [ ../../../nixos/secrets/vault/ssh-occhima.pub ];
-  };
+  authorizedKeys.keyFiles = [ (self + "/modules/nixos/secrets/vault/ssh-occhima.pub") ];
 in
 {
   den.aspects.occhima-server = {

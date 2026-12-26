@@ -16,10 +16,7 @@
           settings."*" = {
             HashKnownHosts = true;
             Compression = true;
-            IdentityFile = lib.mkIf (secrets ? ssh-occhima) [
-              secrets.ssh-occhima.path
-              "~/.ssh/id_ed25519"
-            ];
+            IdentityFile = lib.mkIf (secrets ? ssh-occhima) secrets.ssh-occhima.path;
           };
 
           # TODO...
