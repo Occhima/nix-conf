@@ -410,7 +410,7 @@ in
       in
       admin.isNormalUser
       && elem "wheel" admin.extraGroups
-      && admin.openssh.authorizedKeys.keys != [ ]
+      && (with admin.openssh.authorizedKeys; keys ++ keyFiles) != [ ]
       && admin.initialPassword == null
       && admin.hashedPasswordFile != null
       && c.security.sudo.wheelNeedsPassword;
