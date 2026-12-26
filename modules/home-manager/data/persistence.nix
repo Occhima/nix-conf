@@ -20,8 +20,6 @@
         directories = mkOption {
           type = types.listOf types.str;
           default = [
-            #".ssh"
-            #"Dropbox"
           ];
           description = "Directories to persist";
         };

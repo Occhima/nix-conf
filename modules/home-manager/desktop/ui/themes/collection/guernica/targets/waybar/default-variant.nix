@@ -1,5 +1,3 @@
-# Guernica waybar variant, exposed as a helper so the waybar target
-# can select it per theme variant through the fixed point.
 {
   flake.lib.guernica.mkWaybarDefault =
     {
@@ -16,10 +14,8 @@
       usingHyprland = uiCfg.windowManager == "hyprland";
       usingNiri = uiCfg.windowManager == "niri";
 
-      # Window manager specific workspace module name
       workspacesModule = "${uiCfg.windowManager}/workspaces";
 
-      # Per-WM workspace settings - simplified for default variant
       perWMWorkspaceSettings = mkMerge [
         (mkIf usingHyprland {
           ${workspacesModule} = {
@@ -61,7 +57,6 @@
         })
       ];
 
-      # Custom power module for default variant (simpler than modules.nix version)
       defaultPowerModule = {
         format = " 󰐥 ";
         tooltip = true;
@@ -69,14 +64,12 @@
         on-click = "wlogout";
       };
 
-      # Simplified clock for default variant
       defaultClockModule = {
         format = "  {:%H:%M} ";
         format-alt = "{:%Y-%m-%d}";
         tooltip-format = "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>";
       };
 
-      # Simplified modules - override complex ones from modules.nix with simpler versions
       defaultModules = {
         cpu = {
           format = "{icon} {usage}%";
@@ -177,7 +170,6 @@
             "custom/power"
           ];
 
-          # Use simplified modules for default variant
           "custom/power" = defaultPowerModule;
           clock = defaultClockModule;
           cpu = defaultModules.cpu;
@@ -187,7 +179,6 @@
           network = defaultModules.network;
           battery = defaultModules.battery;
 
-          # Use tray from shared modules
           tray = modules.tray;
         }
 

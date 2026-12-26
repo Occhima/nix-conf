@@ -1,4 +1,3 @@
-# Host: crescendoll — WSL.
 { den, nixos, ... }:
 {
   den.aspects.crescendoll = {

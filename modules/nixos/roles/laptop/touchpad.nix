@@ -1,6 +1,5 @@
 {
   flake.modules.nixos.laptop = {
-    # Input settings for libinput
     services.libinput = {
       enable = true;
 
@@ -11,7 +10,6 @@
         middleEmulation = false;
       };
 
-      # touchpad settings
       touchpad = {
         naturalScrolling = true;
         tapping = true;

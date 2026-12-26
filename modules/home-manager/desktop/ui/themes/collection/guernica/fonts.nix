@@ -8,7 +8,6 @@
     ];
 
     stylix.fonts = {
-      # for programs
       serif = {
         package = pkgs.noto-fonts;
         name = "Noto Serif";

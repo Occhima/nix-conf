@@ -1,5 +1,3 @@
-# Cross-cutting Nix policy modules.
-#
 # Modules register their own unfree package names by appending to
 # `config.nixpkgs.allowedUnfree`; the shared nixpkgsConfig turns the merged
 # list into allowUnfreePredicate. Internal package sets apply the explicit

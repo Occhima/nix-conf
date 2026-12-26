@@ -1,5 +1,3 @@
-# Nixvim: git keymaps — one of several top-level contributors merging
-# into `flake.nixvimModules.default`.
 {
   flake.nixvimModules.default = {
     plugins.telescope.keymaps = {
@@ -18,7 +16,6 @@
     };
 
     keymaps = [
-      # Neogit
       {
         mode = "n";
         key = "<leader>gg";
@@ -26,7 +23,6 @@
         options.desc = "Neogit";
       }
 
-      # Diffview
       {
         mode = "n";
         key = "<leader>gd";
@@ -40,7 +36,6 @@
         options.desc = "Close diff view";
       }
 
-      # Gitsigns: blame
       {
         mode = "n";
         key = "<leader>gb";
@@ -48,7 +43,6 @@
         options.desc = "Toggle line blame";
       }
 
-      # Gitsigns: hunk navigation
       {
         mode = "n";
         key = "]h";
@@ -62,7 +56,6 @@
         options.desc = "Prev hunk";
       }
 
-      # Gitsigns: hunk actions
       {
         mode = [
           "n"

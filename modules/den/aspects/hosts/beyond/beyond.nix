@@ -1,4 +1,3 @@
-# Host: beyond — gaming desktop, AMD/NVIDIA, greetd+ReGreet, 2 monitors, Disko, VPN.
 { den, nixos, ... }:
 {
   den.aspects.beyond = {
@@ -11,7 +10,6 @@
       "gpu-nvidia"
       "login-silentsddm"
       "disko-beyond"
-      # vpn-openvpn
     ]);
     nixos = {
       modules.hardware.monitors = {

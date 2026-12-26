@@ -1,6 +1,3 @@
-# Disko layout for steammachine: standalone `diskoConfigurations.steammachine` output
-# (for `disko --flake .#steammachine`) and the `disko-steammachine` NixOS module the
-# host imports.
 { config, ... }:
 let
   layout = {
@@ -25,7 +22,6 @@ let
             };
 
             root = {
-              # root + /nix
               size = "100%";
               content = {
                 type = "filesystem";

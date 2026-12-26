@@ -12,20 +12,6 @@
         hledger-web
       ];
       programs.ledger.enable = true;
-
-      # services.podman = mkIf podmanEnabled {
-
-      #   containers = {
-
-      #     maybeFinanceRedis = { };
-      #     maybeFinanceDb = { };
-      #     autoStart = true;
-      #     image = "postgres:latest";
-      #   };
-      #   maybeFinanceWorker = { };
-      #   maybeFinanceWeb = { };
-
-      # };
     };
   };
 }

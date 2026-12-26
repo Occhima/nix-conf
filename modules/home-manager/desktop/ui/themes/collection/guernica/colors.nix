@@ -2,12 +2,12 @@
 let
   # Polykai by Adam Graham, https://github.com/adamgraham/polykai
   palette = {
-    base00 = "141818"; # background
+    base00 = "141818";
     base01 = "1e2424";
     base02 = "3c4848";
     base03 = "909090";
     base04 = "909090";
-    base05 = "f8f8f8"; # foreground
+    base05 = "f8f8f8";
     base06 = "f8f8f8";
     base07 = "f8f8f8";
     base08 = "ffb000";

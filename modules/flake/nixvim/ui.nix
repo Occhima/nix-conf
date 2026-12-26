@@ -1,5 +1,3 @@
-# Nixvim: UI plugins — one of several top-level contributors merging
-# into `flake.nixvimModules.default`.
 {
   flake.nixvimModules.default = {
     plugins.lualine = {

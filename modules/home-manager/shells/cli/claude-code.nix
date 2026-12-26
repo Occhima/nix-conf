@@ -64,12 +64,6 @@
                 repo = "JuliusBrussee/caveman";
               };
             };
-            # "everything-claude-code" = {
-            #   source = {
-            #     source = "github";
-            #     repo = " affaan-m/everything-claude-code";
-            #   };
-            # };
             "forrestchang/andrej-karpathy-skills" = {
               source = {
                 source = "github";
@@ -102,14 +96,8 @@
             };
           };
           enabledPlugins = {
-            #"perplexity@perplexity-mcp-server" = true;
             "academic-research-skills@academic-skills" = true;
             "superpowers@superpowers-marketplace" = true;
-            # "document-skills@anthropic-agent-skills" = true;
-            # "everything-claude-code@everything-claude-code" = true;
-            # "web-artifacts-builder@anthropic-agent-skills" = true;
-            # "nyldn@claude-octopus" = true;
-            # "nyldn@claude-octopus" = true;
             "autoresearch@autoresearch" = true;
             "caveman@caveman" = true;
             "ponytail@ponytail" = true;
@@ -132,7 +120,6 @@
               "Bash(git diff:*)"
               "WebSearch"
               "WebFetch(domain:docs.letta.com)"
-              # Web
               "WebSearch"
               "WebFetch(domain:raw.githubusercontent.com)"
               "WebFetch(domain:github.com)"
@@ -152,7 +139,6 @@
               "WebFetch(domain:intoli.com)"
               "WebFetch(domain:bugzilla.mozilla.org)"
 
-              # Read-only system inspection
               "Bash(ls:*)"
               "Bash(find:*)"
               "Bash(grep:*)"
@@ -177,7 +163,6 @@
               "Bash(virsh list:*)"
               "Bash(sudo virsh:*)"
 
-              # Dev tools
               "Bash(gh api:*)"
               "Bash(curl:*)"
               "Bash(python3:*)"
@@ -198,7 +183,6 @@
               "Read(./config/credentials.json)"
               "Read(./build)"
             ];
-            # defaultMode = "acceptEdits";
           };
 
           theme = "dark";

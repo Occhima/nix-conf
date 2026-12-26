@@ -100,7 +100,6 @@
               };
             };
           };
-          # nativeMessagingHosts = [ pkgs.firefoxpwa ];
         };
       };
     };

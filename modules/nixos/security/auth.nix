@@ -24,7 +24,6 @@
 
           sudo-rs.enable = false;
 
-          # PAM configuration
           pam.loginLimits = [
             {
               domain = "@wheel";
@@ -40,7 +39,6 @@
             }
           ];
 
-          # Polkit configuration
           polkit = {
             enable = mkDefault true;
           };

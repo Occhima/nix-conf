@@ -36,6 +36,7 @@
         if pkgs.config.cudaSupport or false then
           import pkgs.path {
             inherit (pkgs.stdenv.hostPlatform) system;
+            overlays = [ ];
             config = pkgs.config // {
               cudaSupport = false;
             };

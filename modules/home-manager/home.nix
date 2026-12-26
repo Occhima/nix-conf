@@ -15,7 +15,6 @@
           };
         };
 
-        # ponytail: minimal option for cross-aspect terminal name lookup (caelestia etc)
         desktop.terminal.active = lib.mkOption {
           type = lib.types.str;
           default = "";
@@ -41,7 +40,6 @@
           };
 
           shellAliases = {
-            # mkdir = "mkdir -pv";
             df = "df -h";
             reboot = "systemctl reboot";
             sysctl = "sudo systemctl";

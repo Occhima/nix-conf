@@ -1,5 +1,3 @@
-# Nixvim: which-key groups and global keymaps — one of several top-level contributors merging
-# into `flake.nixvimModules.default`.
 {
   flake.nixvimModules.default = {
     plugins.which-key = {
@@ -48,7 +46,6 @@
     };
 
     keymaps = [
-      # Escape insert mode
       {
         mode = "i";
         key = "jj";
@@ -56,7 +53,6 @@
         options.silent = true;
       }
 
-      # Clear search highlight
       {
         mode = "n";
         key = "<Esc>";
@@ -67,7 +63,6 @@
         };
       }
 
-      # Diagnostics navigation
       {
         mode = "n";
         key = "ge";
@@ -87,7 +82,6 @@
         options.desc = "Show diagnostic";
       }
 
-      # Spell suggest via telescope
       {
         mode = "n";
         key = "z=";
@@ -95,7 +89,6 @@
         options.desc = "Spell suggest";
       }
 
-      # Window navigation
       {
         mode = "n";
         key = "<C-h>";
@@ -121,7 +114,6 @@
         options.desc = "Window right";
       }
 
-      # Refactoring
       {
         mode = "n";
         key = "<leader>rr";

@@ -1,5 +1,3 @@
-# Host inventory: declarative wiring of hosts to their users. The aspects of
-# the same names (modules/den/aspects/) provide the actual configuration.
 {
   config,
   den,

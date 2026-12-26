@@ -17,7 +17,6 @@
           sidebar-mode = false;
         };
 
-        # /* MACOS SPOTLIGHT LIKE THEME FOR ROFI  */
         #/* Author: Newman Sanchez (https://github.com/newmanls) */   # MacOS Spotlight-like theme
 
         theme = {

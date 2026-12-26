@@ -34,7 +34,6 @@
         "browser.tabs.allow_transparent_browser" = true;
         "zen.view.grey-out-inactive-windows" = false;
 
-        # ── Transparent-Zen mod (sameerasw 642854b5) tunables ───────────────
         "mod.sameerasw.zen_transparent_glance_enabled" = true;
         "mod.sameerasw.zen_transparent_sidebar_enabled" = true;
         "mod.sameerasw.zen_bg_color_enabled" = true;
@@ -45,7 +44,6 @@
         "mod.sameerasw.zen_tab_switch_anim" = true;
         "mod.sameerasw.zen_urlbar_zoom_anim" = false;
 
-        # ── Webpage font defaults (chrome UI handled in userChrome below) ───
         "font.default.x-western" = "sans-serif";
         "font.name.sans-serif.x-western" = config.stylix.fonts.sansSerif.name;
         "font.name.serif.x-western" = config.stylix.fonts.serif.name;
@@ -54,7 +52,6 @@
         "font.size.monospace.x-western" = 13;
       };
 
-      # ── userChrome.css ────────────────────────────────────────────────────
       # Dark layered gradient that lives ABOVE the transparent-zen mod's flat
       # colour. `:root:root` doubles specificity so we beat the mod's
       # `:root { ... !important }` override on `--zen-main-browser-background`.
@@ -130,7 +127,6 @@
         }
       '';
 
-      # ── userContent.css ───────────────────────────────────────────────────
       # Strip opaque backgrounds from Zen's built-in pages so the gradient
       # below stays visible (otherwise about:home/newtab paint solid white).
       userContent = ''

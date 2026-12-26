@@ -4,7 +4,6 @@
       settings = {
         simplified_ui = true;
         pane_frames = true;
-        # Modern aesthetics
         ui = {
           pane_frames = {
             rounded_corners = true;

@@ -15,7 +15,6 @@
     in
     {
       config = {
-        # WSL-specific settings.
         wsl = {
           startMenuLaunchers = true;
           interop = {
@@ -24,7 +23,6 @@
           };
         };
 
-        # Disable services and features that don't work or aren't needed in WSL.
         services.smartd.enable = mkForce false;
         services.xserver.enable = mkForce false;
         networking.tcpcrypt.enable = mkForce false;
@@ -36,7 +34,6 @@
         networking.nameservers = mkForce [ ];
         security.apparmor.enable = mkForce false;
 
-        # Setup environment variables and packages for Windows interoperability.
         environment = {
           variables.BROWSER = mkForce "wsl-open";
           systemPackages = [ pkgs.wsl-open ];

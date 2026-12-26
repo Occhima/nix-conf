@@ -53,7 +53,6 @@
             approval_policy = "never";
             sandbox_mode = "workspace-write";
           };
-          # Read-only exploration: no writes, no surprises.
           strict = {
             approval_policy = "on-request";
             sandbox_mode = "read-only";

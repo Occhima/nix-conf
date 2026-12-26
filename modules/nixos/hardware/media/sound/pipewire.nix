@@ -29,7 +29,6 @@
 
       config = mkMerge [
         {
-          # Core pipewire configuration
           services.pipewire = {
             enable = true;
             audio.enable = true;
@@ -40,7 +39,6 @@
               support32Bit = pkgs.stdenv.hostPlatform.isx86;
             };
 
-            # Enable wireplumber
             wireplumber.enable = true;
 
             extraConfig.pipewire."60-echo-cancel"."context.modules" = singleton {
@@ -62,16 +60,13 @@
             };
           };
 
-          # Make sure pipewire services start properly
           systemd.user.services = {
             pipewire.wantedBy = [ "default.target" ];
             pipewire-pulse.wantedBy = [ "default.target" ];
           };
 
-          # Realtime kit for better audio performance
           security.rtkit.enable = true;
 
-          # Essential audio utilities
           environment.systemPackages = with pkgs; [
             alsa-utils
             pavucontrol
@@ -80,16 +75,13 @@
           ];
         }
 
-        # Optimized PipeWire settings
         (mkIf cfg.optimizedSettings {
           services.pipewire.extraConfig = {
             pipewire = {
-              # Logging settings
               "10-logging" = {
                 "context.properties"."log.level" = 3;
               };
 
-              # Default settings
               "10-defaults" = {
                 "context.properties" = mapOptionDefault {
                   "clock.power-of-two-quantum" = true;
@@ -120,14 +112,6 @@
                   "audio.convert.*" = "audioconvert/libspa-audioconvert";
                   "support.*" = "support/libspa-support";
                 };
-
-                # "pulse.cmd" = mkBefore [
-                #   {
-                #     cmd = "load-module";
-                #     args = "module-always-sink";
-                #     flags = [ ];
-                #   }
-                # ];
 
                 "pulse.rules" = mkBefore [
                   {

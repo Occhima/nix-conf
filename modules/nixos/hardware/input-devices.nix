@@ -41,7 +41,6 @@
       config = {
         console.keyMap = mkIf (cfg.keyboard.variant == "") cfg.keyboard.layout;
 
-        # hardware.opentabletdriver.enable = true;
         #NOTE: for dualsense bt connection
 
         boot.kernelModules = [ "hid-playstation" ];
@@ -54,9 +53,6 @@
             variant = cfg.keyboard.variant;
           };
         };
-        # environment.systemPackages = [
-        #   pkgs.libwacom
-        # ];
 
         services.libinput = {
           enable = true;

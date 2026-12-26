@@ -63,9 +63,9 @@
           extraArgs = [
             "-g"
             "--avoid"
-            "^(${avoid})$" # things that we want to avoid killing
+            "^(${avoid})$"
             "--prefer"
-            "^(${prefer})$" # things we want to remove fast
+            "^(${prefer})$"
           ];
 
           # we should ideally write the logs into a designated log file; or even better, to the journal

@@ -16,7 +16,6 @@
           convco.enable = true;
           actionlint.enable = true;
 
-          # Basic commit checks
           check-case-conflicts.enable = true;
           check-executables-have-shebangs.enable = true;
           check-merge-conflicts.enable = true;

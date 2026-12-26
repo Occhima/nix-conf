@@ -67,16 +67,6 @@
               "{d7742d87-e61d-4b78-b8a1-b469842139fa}".install_url = installFrom rycee.vimium;
             };
           };
-
-        # bookmarks = [
-        #   {
-        #     Title = "Example";
-        #     URL = "https://example.com";
-        #     Favicon = "https://example.com/favicon.ico";
-        #     Placement = "toolbar";
-        #     Folder = "FolderName";
-        #   }
-        # ];
       };
     };
   };

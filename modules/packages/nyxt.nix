@@ -1,4 +1,3 @@
-# Nyxt: develop branch build (nyxt-dev) and runnable app.
 { inputs, ... }:
 {
   flake-file.inputs.nyxt-src = {

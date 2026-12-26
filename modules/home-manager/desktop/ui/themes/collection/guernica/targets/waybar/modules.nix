@@ -3,7 +3,6 @@
 # them through the fixed point instead of relative imports.
 {
   flake.lib.guernica.waybarModules = {
-    # Custom separators
     separators = {
       dot = {
         format = "";
@@ -37,7 +36,6 @@
       };
     };
 
-    # Arrow indicators
     arrows = {
       left = {
         format = "󰁒";
@@ -49,7 +47,6 @@
       };
     };
 
-    # Window title module
     window = {
       hyprland = {
         format = "󰣆 {title}";
@@ -98,7 +95,6 @@
       on-click-right = "kitty --title nvtop sh -c 'nvtop'";
     };
 
-    # Audio modules
     pulseaudio = {
       format = "{icon} {volume}%";
       format-bluetooth = "{icon} 󰂰 {volume}";
@@ -141,7 +137,6 @@
       scroll-step = 5;
     };
 
-    # Media player module
     mpris = {
       interval = 10;
       format = "{player_icon} ";
@@ -172,7 +167,6 @@
       max-length = 10;
     };
 
-    # Battery module
     battery = {
       align = 0;
       rotate = 0;
@@ -209,7 +203,6 @@
       on-click-right = "~/.config/hypr/scripts/Wlogout.sh";
     };
 
-    # Idle inhibitor
     idle_inhibitor = {
       format = "{icon}";
       format-icons = {
@@ -218,13 +211,11 @@
       };
     };
 
-    # Tray
     tray = {
       icon-size = 16;
       spacing = 4;
     };
 
-    # Clock module
     clock = {
       interval = 1;
       format = "{:%I:%M %p}";
@@ -252,7 +243,6 @@
       };
     };
 
-    # Network module
     network = {
       format = "{icon}";
       format-icons = {
@@ -279,7 +269,6 @@
       on-click = "pgrep -x rofi &>/dev/null && notify-send rofi || networkmanager_dmenu";
     };
 
-    # Bluetooth modules
     bluetooth = {
       format-on = "";
       format-off = "󰂲";
@@ -302,7 +291,6 @@
       on-click = "rofi-bluetooth -config ~/.config/rofi/menu.d/network.rasi -i";
     };
 
-    # Custom modules
     "custom/menu" = {
       format = "{}";
       exec = "echo ; echo 󱓟 app launcher";

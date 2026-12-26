@@ -1,5 +1,3 @@
-# Nixvim: editor options — one of several top-level contributors merging
-# into `flake.nixvimModules.default`.
 {
   flake.nixvimModules.default = {
     clipboard.providers.wl-copy.enable = true;
@@ -21,14 +19,14 @@
     };
 
     opts = {
-      number = true; # Line numbers
-      relativenumber = true; # ^Relative
-      shiftwidth = 4; # Tab width
+      number = true;
+      relativenumber = true;
+      shiftwidth = 4;
       smartindent = true;
-      cursorline = true; # Highlight the current line
-      scrolloff = 8; # Ensure there's at least 8 lines around the cursor
-      title = true; # Let vim set the window title
-      spell = true; # Enable spellcheck
+      cursorline = true;
+      scrolloff = 8;
+      title = true;
+      spell = true;
       conceallevel = 2; # Enable syn-cchar replacements (for Obsidian)
     };
   };

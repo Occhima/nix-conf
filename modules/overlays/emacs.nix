@@ -1,4 +1,3 @@
-# Re-export the emacs-overlay overlay on this flake and apply it to the internal package sets.
 { inputs, ... }: {
   flake-file.inputs.emacs-overlay = {
     url = "github:nix-community/emacs-overlay";

@@ -1,9 +1,6 @@
-# Nixvim: file keymaps — one of several top-level contributors merging
-# into `flake.nixvimModules.default`.
 {
   flake.nixvimModules.default = {
     plugins.telescope.keymaps = {
-      # File finding
       "<leader>ff" = {
         action = "git_files";
         options.desc = "Find files (git)";
@@ -17,7 +14,6 @@
         options.desc = "Recent files";
       };
 
-      # Search
       "<leader>fg" = {
         action = "live_grep";
         options.desc = "Grep files";
@@ -27,7 +23,6 @@
         options.desc = "Search buffer";
       };
 
-      # Help / misc
       "<leader>fh" = {
         action = "help_tags";
         options.desc = "Help tags";
@@ -41,7 +36,6 @@
         options.desc = "Registers";
       };
 
-      # LSP via telescope
       "gr" = {
         action = "lsp_references";
         options.desc = "References";

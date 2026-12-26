@@ -1,4 +1,3 @@
-# Host: aerodynamic — laptop, Intel/NVIDIA, Greetd, Disko, impermanence.
 { den, nixos, ... }:
 {
   den.aspects.aerodynamic = {

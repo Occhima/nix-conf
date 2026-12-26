@@ -23,7 +23,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Nix Format.
     treefmt-nix = {
       type = "github";
       owner = "numtide";
@@ -31,28 +30,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # TODO: snapshot testing
-    # namaka = {
-    #   type = "github";
-    #   owner = "nix-community";
-    #   repo = "namaka";
-    #   inputs = {
-    #     nixpkgs.follows = "nixpkgs";
-    #   };
-    # };
-
     nix-unit = {
       type = "github";
       owner = "nix-community";
       repo = "nix-unit";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # mkdocs-flake = {
-    #   type = "github";
-    #   owner = "applicative-systems";
-    #   repo = "mkdocs-flake";
-    # };
   };
 
   outputs = _: { };

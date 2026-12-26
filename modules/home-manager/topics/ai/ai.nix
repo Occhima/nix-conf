@@ -80,8 +80,6 @@ in
             engram
             graphify
             pkgs.ripwire
-            # pkgs.python313Packages.google-generativeai
-            # pkgs.rtk
           ];
         };
 
@@ -124,12 +122,6 @@ in
               type = "stdio";
             };
 
-            # devenv = {
-            #   command = getExe pkgs.devenv;
-            #   args = [ "mcp" ];
-            #   type = "stdio";
-            # };
-
             deepwiki = {
               type = "http";
               url = "https://mcp.deepwiki.com/mcp";
@@ -151,11 +143,6 @@ in
               };
             };
 
-            # time = {
-            #   command = getExe pkgs.mcp-server-time;
-            #   type = "stdio";
-            # };
-
             github = {
               command = getExe pkgs.github-mcp-server;
               args = [ "stdio" ];
@@ -164,15 +151,6 @@ in
                 GITHUB_PERSONAL_ACCESS_TOKEN = "{{env:GITHUB_TOKEN}}";
               };
             };
-
-            # filesystem = {
-            #   command = getExe pkgs.mcp-server-filesystem;
-            #   args = [
-            #     homeDir
-            #     "/tmp"
-            #   ];
-            #   type = "stdio";
-            # };
 
             engram = {
               command = getExe engram;
@@ -186,18 +164,6 @@ in
             # NOTE: Taking tooo long to build
             # playwright-mcp = {
             #   command = getExe pkgs.playwright-mcp;
-            #   args = [ ];
-            #   type = "stdio";
-            # };
-
-            # perplexity = {
-            #   command = getExe pkgs.perplexity-mcp;
-            #   args = [ ];
-            #   type = "stdio";
-            # };
-
-            # sequential-thinking = {
-            #   command = getExe pkgs.mcp-server-sequential-thinking;
             #   args = [ ];
             #   type = "stdio";
             # };

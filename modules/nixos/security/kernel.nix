@@ -15,7 +15,6 @@
           protectKernelImage = true;
           lockKernelModules = false; # breaks virtd, wireguard and iptables
 
-          # force-enable the Page Table Isolation (PTI) Linux kernel feature
           forcePageTableIsolation = true;
 
           # User namespaces are required for sandboxing
@@ -25,7 +24,6 @@
         };
 
         boot = {
-          # sysctl settings for kernel hardening
           kernel.sysctl = {
             # The Magic SysRq key is a key combo that allows users connected to the
             # system console of a Linux kernel to perform some low-level commands.
@@ -76,7 +74,6 @@
             # Disable TIOCSTI ioctl
             "dev.tty.legacy_tiocsti" = 0;
 
-            # Commented but preserved options below
             # "kernel.modules_disabled" = 1; # FIXME: breaks boot
             # "net.core.bpf_jit_harden" = 2; # Performance impact
           };
@@ -128,59 +125,59 @@
           blacklistedKernelModules = concatLists [
             # Obscure network protocols
             [
-              "dccp" # Datagram Congestion Control Protocol
-              "sctp" # Stream Control Transmission Protocol
-              "rds" # Reliable Datagram Sockets
-              "tipc" # Transparent Inter-Process Communication
-              "n-hdlc" # High-level Data Link Control
-              "netrom" # NetRom
-              "x25" # X.25
-              "ax25" # Amateur X.25
-              "rose" # ROSE
-              "decnet" # DECnet
-              "econet" # Econet
-              "af_802154" # IEEE 802.15.4
-              "ipx" # Internetwork Packet Exchange
-              "appletalk" # Appletalk
-              "psnap" # SubnetworkAccess Protocol
-              "p8022" # IEEE 802.3
-              "p8023" # Novell raw IEEE 802.3
-              "can" # Controller Area Network
-              "atm" # ATM
+              "dccp"
+              "sctp"
+              "rds"
+              "tipc"
+              "n-hdlc"
+              "netrom"
+              "x25"
+              "ax25"
+              "rose"
+              "decnet"
+              "econet"
+              "af_802154"
+              "ipx"
+              "appletalk"
+              "psnap"
+              "p8022"
+              "p8023"
+              "can"
+              "atm"
             ]
 
             # Old or rare or insufficiently audited filesystems
             [
-              "adfs" # Active Directory Federation Services
-              "affs" # Amiga Fast File System
-              "befs" # "Be File System"
-              "bfs" # BFS, used by SCO UnixWare OS for the /stand slice
-              "cramfs" # compressed ROM/RAM file system
-              "cifs" # smb (Common Internet File System)
-              "efs" # Extent File System
-              "erofs" # Enhanced Read-Only File System
-              "exofs" # EXtended Object File System
-              "freevxfs" # Veritas filesystem driver
-              "f2fs" # Flash-Friendly File System
+              "adfs"
+              "affs"
+              "befs"
+              "bfs"
+              "cramfs"
+              "cifs"
+              "efs"
+              "erofs"
+              "exofs"
+              "freevxfs"
+              "f2fs"
               "vivid" # Virtual Video Test Driver (unnecessary)
-              "gfs2" # Global File System 2
-              "hpfs" # High Performance File System (used by OS/2)
-              "hfs" # Hierarchical File System (Macintosh)
-              "hfsplus" # " same as above, but with extended attributes
-              "jffs2" # Journalling Flash File System (v2)
-              "jfs" # Journaled File System - only useful for VMWare sessions
-              "ksmbd" # SMB3 Kernel Server
-              "minix" # minix fs - used by the minix OS
-              "nfsv3" # " (v3)
-              "nfsv4" # Network File System (v4)
-              "nfs" # Network File System
-              "nilfs2" # New Implementation of a Log-structured File System
-              "omfs" # Optimized MPEG Filesystem
-              "qnx4" # extent-based file system used by the QNX4 and QNX6 OSes
-              "qnx6" # ^
+              "gfs2"
+              "hpfs"
+              "hfs"
+              "hfsplus"
+              "jffs2"
+              "jfs"
+              "ksmbd"
+              "minix"
+              "nfsv3"
+              "nfsv4"
+              "nfs"
+              "nilfs2"
+              "omfs"
+              "qnx4"
+              "qnx6"
               "squashfs" # compressed read-only file system (used by live CDs)
-              "sysv" # implements all of Xenix FS, SystemV/386 FS and Coherent FS.
-              "udf" # https://docs.kernel.org/5.15/filesystems/udf.html
+              "sysv"
+              "udf"
             ]
 
             # Disable pc speakers, does anyone actually use these
@@ -195,10 +192,9 @@
               "firewire-core"
             ]
 
-            # Bluetooth modules (conditionally disabled if bluetooth is disabled)
             (optionals (!config.hardware.bluetooth.enable or false) [
               "bluetooth"
-              "btusb" # bluetooth dongles
+              "btusb"
             ])
           ];
         };

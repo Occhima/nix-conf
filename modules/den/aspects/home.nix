@@ -72,7 +72,6 @@ in
           cli-security
         ]);
 
-      # Doom flavor + daemon/default editor (selected by import).
       emacs.includes = map hm [
         "emacs-doom"
         "emacs-daemon"

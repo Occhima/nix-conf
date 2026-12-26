@@ -24,7 +24,6 @@
           extraPackages = with pkgs; [
             libva-vdpau-driver
             libvdpau-va-gl
-            # Add CUDA packages to system graphics packages
             cudaPackages.cudatoolkit
             cudaPackages.cuda_cudart
           ];
@@ -60,22 +59,5 @@
         # FIXME: ttps://forums.developer.nvidia.com/t/580-65-06-gtk-4-apps-hang-when-attempting-to-exit-close/341308/6
         # GSK_RENDERER = "ngl";
       };
-
-      # environment.systemPackages = with pkgs; [
-      # NVIDIA utilities
-      # vulkan-tools
-      # vulkan-loader
-      # vulkan-validation-layers
-      # vulkan-extension-layer
-      # libva
-      # libva-utils
-      # mesa
-      # cudaPackages.cudatoolkit
-      # cudaPackages.cuda_nvcc
-      # cudaPackages.nccl
-      # cudaPackages.libcublas
-      # cudaPackages.cuda_cudart
-      #(nvtopPackages.nvidia)
-      # ];
     };
 }

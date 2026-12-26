@@ -2,8 +2,6 @@
   flake.modules.nixos.systemd = {
     services = {
       thermald.enable = true;
-      # smartd.enable = true;
-      # lvm.enable = false;
 
       journald.settings.Journal = {
         SystemMaxUse = "100M";

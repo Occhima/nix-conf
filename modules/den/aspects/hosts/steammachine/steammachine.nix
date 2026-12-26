@@ -1,4 +1,3 @@
-# Host: steammachine — gaming desktop, AMD/NVIDIA, greetd+ReGreet, 2 monitors, Disko,
 { den, nixos, ... }:
 {
   den.aspects.steammachine = {
@@ -11,7 +10,6 @@
       "gpu-nvidia"
       "login-regreet"
       "disko-steammachine"
-      # vpn-openvpn
     ]);
     nixos = {
       modules.hardware.monitors = {

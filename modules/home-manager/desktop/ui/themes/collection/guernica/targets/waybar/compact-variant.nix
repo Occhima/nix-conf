@@ -1,5 +1,3 @@
-# Guernica waybar variant, exposed as a helper so the waybar target
-# can select it per theme variant through the fixed point.
 {
   flake.lib.guernica.mkWaybarCompact =
     {
@@ -31,7 +29,6 @@
         fixed-center = true;
         reload_style_on_change = true;
 
-        # Module layout
         modules-left = [
           "custom/menu"
           "custom/separator#blank"
@@ -50,7 +47,6 @@
           "custom/power"
         ];
 
-        # Workspaces configuration using shared modules
         "hyprland/window" = {
           format = "󰣆 {title}";
           max-length = 40;
@@ -75,12 +71,6 @@
           on-scroll-up = "hyprctl dispatch workspace e+1";
           on-scroll-down = "hyprctl dispatch workspace e-1";
           sort-by-number = true;
-          # persistent-workspaces = {
-          #   "11" = [ ];
-          #   "12" = [ ];
-          #   "13" = [ ];
-          #   "14" = [ ];
-          # };
           format-icons = {
             "11" = " ";
             "12" = " ";
@@ -105,10 +95,8 @@
           };
         };
 
-        # Separators
         "custom/separator#blank" = modules.separators.blank;
 
-        # Custom menu
         "custom/menu" = modules."custom/menu";
 
         "group/info" = {
@@ -145,7 +133,6 @@
           on-click-right = runInTerminal "nvtop";
         };
 
-        # Demo group (audio, tray, media)
         "group/demo" = {
           orientation = "inherit";
           modules = [
@@ -169,7 +156,6 @@
         battery = modules.battery;
         idle_inhibitor = modules.idle_inhibitor;
 
-        # Hub group (utilities and clock)
         "group/hub" = {
           orientation = "inherit";
           modules = [

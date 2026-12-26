@@ -1,5 +1,3 @@
-# Cross-cutting nix daemon/client settings, shared between NixOS hosts and
-# standalone Home Manager (non-NixOS machines).
 # stolen from: https://github.com/isabelroses/dotfiles/blob/main/modules/base/nix/nix.nix
 let
   # Settings meaningful in any nix.conf (system or user level).
@@ -7,7 +5,6 @@ let
     substituters = [
       "https://nix-community.cachix.org"
       "https://hyprland.cachix.org"
-      # "https://install.determinate.systems"
       "https://devenv.cachix.org"
       "https://cache.nixos-cuda.org"
     ];
@@ -22,8 +19,6 @@ let
       "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
     ];
 
-    # Minimal experimental feature set: flakes and the nix3 commands.
-    # Nothing in this configuration uses the removed features.
     experimental-features = [
       "nix-command"
       "flakes"
@@ -34,17 +29,12 @@ let
     # from my PC when building and it would be annoying to deal with nothing saved
     keep-going = true;
 
-    # show more log lines for failed builds, as this happens alot and is useful
     log-lines = 30;
 
-    # don't warn me if the current working tree is dirty
-    # i don't need the warning because i'm working on it right now
     warn-dirty = false;
 
-    # maximum number of parallel TCP connections used to fetch imports and binary caches, 0 means no limit
     http-connections = 50;
 
-    # whether to accept nix configuration from a flake without prompting
     # littrally a CVE waiting to happen <https://x.com/puckipedia/status/1693927716326703441>
     accept-flake-config = false;
 
@@ -90,12 +80,9 @@ in
           ];
           max-jobs = "auto";
           sandbox = pkgs.stdenv.hostPlatform.isLinux;
-          # supported system features
           system-features = [
             "nixos-test"
             "kvm"
-
-            # "big-parallel"
           ];
         };
       };

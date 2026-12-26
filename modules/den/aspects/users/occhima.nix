@@ -108,7 +108,6 @@ in
           includes = [ den.aspects.desktop ];
           homeManager.modules.desktop.apps.flatpak.packages = [
             "com.github.tchx84.Flatseal"
-            # "com.github.flxzt.rnote"
           ];
         }
       )

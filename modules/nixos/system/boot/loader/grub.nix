@@ -37,7 +37,6 @@
             enable = true;
             efiSupport = true;
             device = cfgGrub.device;
-            #efiInstallAsRemovable = true;
             theme = bigsurTheme;
           };
           efi.canTouchEfiVariables = true;

@@ -8,17 +8,13 @@
       projectRootFile = "flake.nix";
 
       programs = {
-        # Nix
         alejandra.enable = true;
         deadnix.enable = true;
 
-        # GitHub Actions
         actionlint.enable = true;
 
-        # Bash
         beautysh.enable = true;
 
-        # YAML
         prettier.enable = true;
       };
     };

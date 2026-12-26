@@ -7,9 +7,9 @@
     {
       programs.anyrun = {
         config = {
-          x.fraction = 0.5; # at the middle of the screen
-          y.fraction = 0.05; # at the top of the screen
-          width.fraction = 0.3; # 30% of the screen
+          x.fraction = 0.5;
+          y.fraction = 0.05;
+          width.fraction = 0.3;
         };
 
         extraCss =

@@ -16,7 +16,6 @@
           formats
           gstat
           query
-          # net
           highlight
           polars
         ];

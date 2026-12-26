@@ -3,7 +3,7 @@
   buildNpmPackage,
   fetchFromGitHub,
 }:
-buildNpmPackage rec {
+buildNpmPackage {
   pname = "codegraph";
   version = "1.1.1";
 

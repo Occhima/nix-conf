@@ -17,8 +17,6 @@
           ];
 
           hooks = {
-            # deadnix runs in treefmt (single implementation, CI gate via
-            # the treefmt check) — not duplicated here.
             deadnix = {
               enable = false;
             };
@@ -44,9 +42,6 @@
               enable = false;
               package = pkgs.nixfmt-rfc-style;
               excludes = [
-                # "modules"
-                # "hosts"
-                # "home"
               ];
             };
 
@@ -62,7 +57,6 @@
             commitzen.enable = false;
             actionlint.enable = true;
 
-            # basic commit checks
             check-added-large-files.enable = false;
             check-case-conflicts.enable = true;
             check-executables-have-shebangs.enable = true;

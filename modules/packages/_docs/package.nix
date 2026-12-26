@@ -8,11 +8,6 @@ writeShellApplication {
   runtimeInputs = with python311Packages; [
     mkdocs
     mkdocs-material
-    # pymdownx
-    # pymdown-extensions
-    # python3Packages.pymdown-extensions
-    # python3Packages.mkdocstrings
-    # python3Packages.mkdocs-git-revision-date-localized-plugin
   ];
 
   text = ''

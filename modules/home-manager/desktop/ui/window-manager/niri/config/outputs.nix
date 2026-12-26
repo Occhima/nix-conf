@@ -17,7 +17,6 @@
         flipped = transform >= 4;
       };
 
-      # Typed fields flow straight through — no string parsing.
       outputs = mapAttrs' (
         name: d:
         nameValuePair d.output {
