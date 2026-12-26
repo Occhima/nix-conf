@@ -274,6 +274,19 @@ in
     expected = true;
   };
 
+  "agenix generate cannot delete secrets added by hand" = {
+    expr =
+      let
+        inherit ((hostConfig "beyond").age) rekey secrets;
+        manual = lib.filterAttrs (_: s: s.generator == null) secrets;
+      in
+      all (s: !(hasPrefix (toString rekey.generatedSecretsDir) (toString s.rekeyFile))) (
+        lib.attrValues manual
+      )
+      && all (s: builtins.pathExists s.rekeyFile) (lib.attrValues secrets);
+    expected = true;
+  };
+
   "beyond secrets use only post-quantum recipients" = {
     expr =
       let

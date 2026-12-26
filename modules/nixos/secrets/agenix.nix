@@ -1,6 +1,7 @@
 { inputs, ... }:
 let
   secretsDir = ./vault;
+  generatedSecretsDir = ./generated;
   identityDir = ./identity;
   rekeyedDir = ./rekeyed;
 in
@@ -71,8 +72,9 @@ in
         {
           age = {
             rekey = {
-              inherit secretsDir;
-              generatedSecretsDir = secretsDir;
+              # Keep these apart: `agenix generate` deletes every .age file in
+              # generatedSecretsDir that has no generator.
+              inherit secretsDir generatedSecretsDir;
               agePlugins = with pkgs; [
                 age-plugin-fido2-hmac
                 age-plugin-yubikey

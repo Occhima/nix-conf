@@ -7,7 +7,7 @@
 }:
 let
   inherit (config.flake.lib.custom) ifTheyExist;
-  authorizedKeys.keyFiles = [ (self + "/modules/nixos/secrets/vault/ssh-occhima.pub") ];
+  authorizedKeys.keyFiles = [ (self + "/modules/nixos/secrets/generated/ssh-occhima.pub") ];
 in
 {
   den.aspects.occhima-server = {

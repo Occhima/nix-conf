@@ -120,8 +120,9 @@ collisions, one bar, one locker, disko layouts mounted, the ISO evaluates.
 
 ## Secrets
 
-agenix with [agenix-rekey](https://github.com/oddlama/agenix-rekey). The
-three app secrets in `modules/nixos/secrets/vault/` are granted only to Beyond.
+agenix with [agenix-rekey](https://github.com/oddlama/agenix-rekey). Secrets
+added by hand live in `modules/nixos/secrets/vault/`, and the SSH keys made by
+`agenix generate` in `modules/nixos/secrets/generated/`. All are granted only to Beyond.
 Its root-only login hash lives separately in `modules/den/aspects/hosts/beyond/login.age`.
 OpenCode reads the OpenRouter key from its agenix file at runtime.
 
