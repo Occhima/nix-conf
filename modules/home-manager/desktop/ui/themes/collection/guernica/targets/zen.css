@@ -1,0 +1,244 @@
+:root {
+  --text: color-mix(in srgb, var(--paper) 74%, var(--ink));
+  --hover: color-mix(in srgb, var(--paper) 9%, transparent);
+  --edge: color-mix(in srgb, var(--paper) 16%, transparent);
+  --lift: 0 12px 40px rgb(0 0 0 / 0.38);
+
+  --zen-primary-color: var(--paper) !important;
+  --zen-main-browser-background: var(--ink) !important;
+  --zen-main-browser-background-toolbar: var(--ink) !important;
+  --zen-themed-toolbar-bg-transparent: var(--ink) !important;
+  --zen-browser-content-background: var(--ink) !important;
+  --zen-compact-mode-toolbar-background: var(--ash) !important;
+  --zen-compact-mode-toolbar-outline-color: var(--edge) !important;
+  --zen-dialog-background: var(--ash) !important;
+  --arrowpanel-background: var(--ash) !important;
+  --arrowpanel-color: var(--paper) !important;
+  --arrowpanel-border-color: var(--edge) !important;
+  --toolbox-textcolor: var(--text) !important;
+  --toolbar-text-color: var(--text) !important;
+  --toolbarbutton-background-color-hover: var(--hover) !important;
+  --toolbarbutton-background-color-active: var(--edge) !important;
+  --zen-toolbar-element-bg: transparent !important;
+  --zen-toolbar-element-bg-hover: var(--hover) !important;
+  --zen-border-radius-15: 12px !important;
+  --zen-toolbar-height: 36px !important;
+}
+
+#main-window,
+#main-window :is(menupopup, panel, tooltip, findbar, #urlbar) {
+  font-family: var(--sans), sans-serif !important;
+}
+
+.zen-browser-generic-background::after {
+  background: var(--ink) !important;
+}
+
+.tabbrowser-tab:not([selected]) .tab-icon-image {
+  filter: drop-shadow(
+    0 0 1px color-mix(in srgb, var(--paper) 70%, transparent)
+  );
+}
+
+.tabbrowser-tab[selected] {
+  --toolbarbutton-background-color-hover: rgb(0 0 0 / 0.12) !important;
+  color: var(--ink) !important;
+
+  & .tab-background {
+    background: var(--paper) !important;
+    box-shadow: none !important;
+  }
+
+  & :is(.tab-label, .tab-close-button, .tab-icon-overlay) {
+    color: var(--ink) !important;
+    fill: var(--ink) !important;
+  }
+}
+
+:root[zen-compact-mode="true"][zen-sidebar-expanded="true"]:not(
+    [zen-single-toolbar="true"],
+    [customizing],
+    [inDOMFullscreen="true"]
+  )
+  #navigator-toolbox:not([animate="true"]) {
+  --island-height: calc(
+    100vh - var(--zen-toolbar-height-with-bookmarks) - 16px
+  );
+  --zen-sidebar-width: 280px !important;
+  --zen-compact-float: 8px !important;
+  --zen-toolbox-padding: 0px !important;
+  --tab-min-height: 32px !important;
+  --tab-block-margin: 0px !important;
+  width: 296px !important;
+  height: auto !important;
+  max-height: var(--island-height) !important;
+  top: 8px !important;
+  bottom: auto !important;
+  left: 0 !important;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 9px;
+    height: 100vh;
+  }
+
+  &[zen-has-hover]::before {
+    right: auto;
+    left: -8px;
+    width: 32px;
+    animation: hover-strip 0.3s step-end;
+  }
+
+  & #titlebar {
+    width: 280px !important;
+    height: auto !important;
+    max-height: var(--island-height) !important;
+    margin-top: 0 !important;
+    padding: 6px !important;
+    border-radius: 12px;
+    box-shadow: var(--lift);
+  }
+
+  & .zen-toolbar-background,
+  & .zen-toolbar-background::before,
+  & .zen-toolbar-background::after {
+    background: var(--ash) !important;
+    border-radius: 12px !important;
+  }
+
+  &
+    :is(
+      #TabsToolbar,
+      .toolbar-items,
+      #TabsToolbar-customization-target,
+      #tabbrowser-tabs,
+      #zen-tabs-wrapper,
+      #tabbrowser-arrowscrollbox
+    ) {
+    flex: 0 1 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  & zen-workspace[active] {
+    contain: layout !important;
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: calc(var(--island-height) - 12px) !important;
+  }
+
+  &
+    :is(
+      .zen-current-workspace-indicator,
+      .pinned-tabs-container-separator,
+      .zen-workspace-empty-space,
+      #tabbrowser-arrowscrollbox-periphery,
+      #zen-library-button,
+      #zen-create-new-button,
+      #zen-sidebar-foot-buttons:not(
+        :has(#zen-workspaces-button > toolbarbutton + toolbarbutton)
+      ),
+      #zen-sidebar-splitter
+    ) {
+    display: none !important;
+  }
+
+  & .zen-workspace-tabs-section {
+    padding-inline: 0 !important;
+    margin-inline: 0 !important;
+  }
+
+  & .tabbrowser-tab:not([zen-essential]) {
+    min-height: 32px !important;
+    padding: 0 !important;
+
+    & .tab-background {
+      min-height: 32px !important;
+      margin: 0 !important;
+      border-radius: 7px !important;
+    }
+
+    & .tab-label {
+      font-size: 13px !important;
+    }
+  }
+}
+
+@keyframes hover-strip {
+  from {
+    width: calc(100% + 8px);
+  }
+}
+
+#urlbar[breakout-extend] .urlbar-background {
+  background: var(--ash) !important;
+  outline: 1px solid var(--edge) !important;
+  box-shadow: var(--lift) !important;
+  backdrop-filter: none !important;
+}
+
+.urlbarView-row {
+  --urlbarview-row-padding-block: 5px !important;
+  --urlbarview-row-min-height: 34px !important;
+  border-radius: 7px !important;
+
+  & .urlbarView-url {
+    color: var(--text) !important;
+  }
+
+  &[selected] {
+    background: var(--paper) !important;
+
+    & *,
+    & .urlbarView-title-separator::before {
+      color: var(--ink) !important;
+    }
+
+    & .urlbarView-favicon,
+    & .urlbarView-shortcutContent {
+      background: transparent !important;
+      fill: var(--ink) !important;
+      stroke: none !important;
+    }
+  }
+}
+
+#zen-toast-container > * {
+  background: var(--ash) !important;
+  color: var(--paper) !important;
+  border: 1px solid var(--edge) !important;
+}
+
+findbar {
+  background: var(--ink) !important;
+  color: var(--text) !important;
+  border-top: 1px solid var(--edge) !important;
+
+  & .findbar-textbox {
+    background: var(--hover) !important;
+    color: var(--paper) !important;
+    border: 1px solid transparent !important;
+    border-radius: 7px !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+
+    &:focus {
+      border-color: var(--text) !important;
+    }
+
+    &[status="notfound"] {
+      border-color: var(--warn) !important;
+    }
+  }
+}
+
+#statuspanel-label {
+  background: var(--ash) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--edge) !important;
+  border-radius: 7px !important;
+}

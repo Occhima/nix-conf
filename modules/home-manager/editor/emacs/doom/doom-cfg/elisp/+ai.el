@@ -17,6 +17,11 @@
         :desc "Toggle" "o" #'agent-shell-toggle
         :desc "New shell" "n" #'agent-shell-new-shell))
 
+(load! "agent-shell-jcode")
+(map! :leader
+      :prefix ("O" . "opencode")
+      :desc "Start Jcode" "j" #'agent-shell-jcode-start-agent)
+
 (use-package! agent-shell-bookmark
   :after agent-shell)
 
