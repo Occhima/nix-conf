@@ -26,7 +26,7 @@ Features have no `enable` options: a module is on if something imports it.
 modules/
 ├── den/           hosts, homes, defaults, aspects (all the wiring)
 ├── nixos/         NixOS features
-├── home-manager/  Home Manager features, topics/ for ai, dev, science, ...
+├── home-manager/  Home Manager features, toolkits/ for ai, dev, science, ...
 ├── flake/         systems, nixpkgs, disko layouts, nixvim, deploy-rs
 │   └── _dev/      formatter, pre-commit, tests (separate flake + lock)
 ├── packages/      my packages, source in _<name>/

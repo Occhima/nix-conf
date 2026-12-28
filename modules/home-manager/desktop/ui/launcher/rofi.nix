@@ -55,19 +55,21 @@ in
     };
 
   flake.modules.homeManager.niri = {
-    programs.niri.settings.binds = {
+    wayland.windowManager.niri.settings.binds = {
       # Anyrun owns Mod+Space in the shared desktop; keep Rofi available too.
       "Mod+Shift+Space" = {
-        repeat = false;
-        hotkey-overlay.title = "Open Rofi";
-        action.spawn = [
+        _props = {
+          repeat = false;
+          hotkey-overlay-title = "Open Rofi";
+        };
+        spawn = [
           "rofi"
           "-show"
           "drun"
         ];
       };
-      "Mod+B".action.spawn = "rofi-bluetooth";
-      "Mod+P".action.spawn = [
+      "Mod+B".spawn = "rofi-bluetooth";
+      "Mod+P".spawn = [
         "rofi"
         "-show"
         "power-menu"

@@ -37,9 +37,9 @@ in
     };
 
   flake.modules.homeManager.niri = {
-    programs.niri.settings.binds."Mod+E" = {
-      hotkey-overlay.title = "Open Emacs client";
-      action.spawn = [
+    wayland.windowManager.niri.settings.binds."Mod+E" = {
+      _props.hotkey-overlay-title = "Open Emacs client";
+      spawn = [
         "emacsclient"
         "-c"
       ];

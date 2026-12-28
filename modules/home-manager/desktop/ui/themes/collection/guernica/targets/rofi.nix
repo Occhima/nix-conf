@@ -7,7 +7,7 @@
     {
       programs.rofi = {
         settings = {
-          font = "Iosevka Nerd Font";
+          font = config.stylix.fonts.monospace.name;
           modi = "drun";
           show-icons = true;
 

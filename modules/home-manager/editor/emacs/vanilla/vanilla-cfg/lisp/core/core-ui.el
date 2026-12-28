@@ -1,6 +1,6 @@
 ;;; core-ui.el --- Minimal UI defaults -*- lexical-binding: t; -*-
 
-(defconst occhima/fixed-font "Iosevka Comfy")
+(defconst occhima/fixed-font "IoskeleyMono Nerd Font Mono")
 (defconst occhima/variable-font "Iosevka Nerd Font Mono")
 (defconst occhima/symbol-font "Symbols Nerd Font Mono")
 ;; Doom's (font-spec :size 15) is 15 pixels, about 11.3 points at 96 DPI.

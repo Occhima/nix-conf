@@ -30,15 +30,4 @@ in
         }
       ];
     };
-
-  flake.modules.homeManager.niri = {
-    programs.niri.settings.binds."Mod+X" = {
-      hotkey-overlay.title = "Open clipboard history";
-      action.spawn = [
-        "clipcat-menu"
-        "--rofi-menu-length"
-        "10"
-      ];
-    };
-  };
 }

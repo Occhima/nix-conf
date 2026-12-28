@@ -37,5 +37,6 @@
     steammachine.users.occhima = { };
     # Installer ISO builder — no regular user.
     voyager = { };
+    kali = { };
   };
 }

@@ -21,14 +21,4 @@
         }
       ];
     };
-
-  flake.modules.homeManager.niri =
-    { config, lib, ... }:
-    {
-      programs.niri.settings.binds."Mod+Q" = lib.mkIf (config.programs.kitty.enable or false) {
-        repeat = false;
-        hotkey-overlay.title = "Open Kitty";
-        action.spawn = "kitty";
-      };
-    };
 }

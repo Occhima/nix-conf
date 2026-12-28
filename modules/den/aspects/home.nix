@@ -2,7 +2,6 @@
   config,
   den,
   hm,
-  nixos,
   lib,
   ...
 }:
@@ -25,10 +24,10 @@ in
       computer-use-linux = "desktop-a11y";
     })
     {
-      pentesting = {
-        includes = [ (nixos "pentesting-container") ];
-        provides.to-users.homeManager.imports = [ config.flake.modules.homeManager.pentesting ];
-      };
+      pentesting.provides.to-users.homeManager.imports = with config.flake.modules.homeManager; [
+        pentesting
+        exegol
+      ];
 
       cli-core.includes = [ (hm "cli-core") ];
       cli-shell.includes = [ (hm "cli-shell") ];

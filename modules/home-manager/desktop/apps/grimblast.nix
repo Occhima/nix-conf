@@ -45,23 +45,25 @@ in
   flake.modules.homeManager.niri = {
     # Niri owns capture, so this feature keeps the same muscle-memory keys
     # without trying to launch the Hyprland-only grimblast backend.
-    programs.niri.settings.binds = {
+    wayland.windowManager.niri.settings.binds = {
       "Mod+S" = {
-        repeat = false;
-        hotkey-overlay.title = "Capture a region";
-        action.screenshot.show-pointer = false;
+        _props = {
+          repeat = false;
+          hotkey-overlay-title = "Capture a region";
+        };
+        screenshot._props.show-pointer = false;
       };
       "Print" = {
-        repeat = false;
-        action.screenshot.show-pointer = false;
+        _props.repeat = false;
+        screenshot._props.show-pointer = false;
       };
       "Ctrl+Print" = {
-        repeat = false;
-        action.screenshot-screen.show-pointer = false;
+        _props.repeat = false;
+        screenshot-screen._props.show-pointer = false;
       };
       "Alt+Print" = {
-        repeat = false;
-        action.screenshot-window.show-pointer = false;
+        _props.repeat = false;
+        screenshot-window._props.show-pointer = false;
       };
     };
   };

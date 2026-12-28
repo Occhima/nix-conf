@@ -6,34 +6,36 @@
       ...
     }:
     let
-      inherit (lib) nameValuePair mapAttrs';
-
       monitors = osConfig.modules.hardware.monitors or { };
       primary = monitors.primaryMonitorName or "";
       displays = monitors.displays or { };
 
-      renderTransform = transform: {
-        rotation = (transform - (if transform >= 4 then 4 else 0)) * 90;
-        flipped = transform >= 4;
-      };
+      transforms = [
+        "normal"
+        "90"
+        "180"
+        "270"
+        "flipped"
+        "flipped-90"
+        "flipped-180"
+        "flipped-270"
+      ];
 
-      outputs = mapAttrs' (
-        name: d:
-        nameValuePair d.output {
-          inherit (d) enable scale;
-          focus-at-startup = name == primary;
-          position = {
-            inherit (d) x y;
-          };
-          mode = {
-            inherit (d) width height;
-            refresh = if d.refreshRate == null then null else d.refreshRate * 1.0;
-          };
-          transform = renderTransform d.transform;
+      mkOutput = name: d: {
+        output = {
+          _args = [ d.output ];
+          inherit (d) scale;
+          position._props = { inherit (d) x y; };
+          mode =
+            "${toString d.width}x${toString d.height}"
+            + lib.optionalString (d.refreshRate != null) "@${toString d.refreshRate}";
+          transform = lib.elemAt transforms d.transform;
         }
-      ) displays;
+        // lib.optionalAttrs (!d.enable) { off = { }; }
+        // lib.optionalAttrs (name == primary) { focus-at-startup = { }; };
+      };
     in
     {
-      programs.niri.settings.outputs = outputs;
+      wayland.windowManager.niri.settings._children = lib.mapAttrsToList mkOutput displays;
     };
 }

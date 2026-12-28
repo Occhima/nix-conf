@@ -110,6 +110,7 @@ in
         agents = {
           swarm_model = "inherit";
           swarm_spawn_mode = "inline";
+          swarm_model_selection = true;
           memory_sidecar_enabled = true;
         };
 

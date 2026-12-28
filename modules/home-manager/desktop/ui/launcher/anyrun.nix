@@ -94,12 +94,4 @@ in
         }
       ];
     };
-
-  flake.modules.homeManager.niri = {
-    programs.niri.settings.binds."Mod+Space" = {
-      repeat = false;
-      hotkey-overlay.title = "Open Anyrun";
-      action.spawn = "anyrun";
-    };
-  };
 }

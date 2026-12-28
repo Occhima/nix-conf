@@ -1,4 +1,3 @@
-{ inputs, ... }:
 {
   flake.modules.homeManager.themes-guernica-niri =
     {
@@ -7,10 +6,10 @@
       pkgs,
       ...
     }:
+    let
+      colors = config.lib.stylix.colors.withHashtag;
+    in
     {
-      imports = [ inputs.niri.homeModules.stylix ];
-      stylix.targets.niri.enable = true;
-
       home.packages = [ pkgs.swaybg ];
 
       systemd.user.services.niri-wallpaper = {
@@ -26,56 +25,106 @@
         Install.WantedBy = [ "niri.service" ];
       };
 
-      programs.niri.settings = {
-        overview = {
-          workspace-shadow.enable = false;
-          backdrop-color = "transparent";
+      wayland.windowManager.niri.settings = {
+        cursor = {
+          xcursor-theme = config.stylix.cursor.name;
+          xcursor-size = config.stylix.cursor.size;
+          hide-when-typing = { };
         };
+
+        overview = {
+          workspace-shadow.off = { };
+          backdrop-color = colors.base00;
+        };
+
+        blur = {
+          passes = 3;
+          offset = 4;
+          noise = 0.1;
+        };
+
+        animations = {
+          window-open = {
+            duration-ms = 300;
+            curve = [
+              "cubic-bezier"
+              0.05
+              0.9
+              0.1
+              1.0
+            ];
+          };
+          window-close = {
+            duration-ms = 200;
+            curve = "ease-out-quad";
+          };
+        };
+
+        recent-windows.highlight = {
+          active-color = colors.base0D;
+          urgent-color = colors.base08;
+          corner-radius = 5;
+        };
+
+        layer-rule = {
+          match._props.namespace = "^wallpaper$";
+          place-within-backdrop = true;
+        };
+
         layout = {
-          focus-ring.enable = false;
+          background-color = "transparent";
+          focus-ring.off = { };
+          border = {
+            width = 4;
+            active-color = colors.base0D;
+            inactive-color = colors.base03;
+          };
           shadow = {
-            enable = true;
+            on = { };
             softness = 30;
             spread = 5;
-            offset = {
+            offset._props = {
               x = 0;
               y = 5;
             };
           };
-          preset-column-widths = [
+          preset-column-widths._children = [
             { proportion = 0.25; }
             { proportion = 0.5; }
             { proportion = 0.75; }
             { proportion = 1.0; }
           ];
-          default-column-width = {
-            proportion = 0.5;
-          };
+          default-column-width.proportion = 0.5;
 
           gaps = 20;
 
           tab-indicator = {
-            hide-when-single-tab = true;
-            place-within-column = true;
+            hide-when-single-tab = { };
+            place-within-column = { };
             position = "left";
-            corner-radius = 20.0;
-            gap = -12.0;
-            gaps-between-tabs = 10.0;
-            width = 4.0;
-            length.total-proportion = 0.1;
+            corner-radius = 20;
+            gap = -12;
+            gaps-between-tabs = 10;
+            width = 4;
+            length._props.total-proportion = 0.1;
           };
         };
 
-        layer-rules = [ ];
-        window-rules = [
+        _children = [
           {
-            geometry-corner-radius = {
-              top-left = 5.0;
-              top-right = 5.0;
-              bottom-left = 5.0;
-              bottom-right = 5.0;
+            window-rule = {
+              geometry-corner-radius = 5;
+              clip-to-geometry = true;
+              draw-border-with-background = false;
+              opacity = 0.7;
+              background-effect.blur = true;
             };
-            clip-to-geometry = true;
+          }
+          {
+            window-rule = {
+              match._props.is-focused = true;
+              opacity = 0.9;
+            };
           }
         ];
       };

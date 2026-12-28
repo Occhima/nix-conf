@@ -8,8 +8,8 @@ in
       enable = true;
 
       font = {
-        package = pkgs.nerd-fonts.iosevka;
-        name = "Iosevka Nerd Font";
+        package = pkgs.ioskeley-mono.nf;
+        name = "IoskeleyMono Nerd Font Mono";
         size = 12;
       };
 

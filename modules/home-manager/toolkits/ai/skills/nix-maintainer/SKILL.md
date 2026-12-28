@@ -11,8 +11,8 @@ Use for: adding packages, writing modules, updating configurations in this flake
 
 - Put packages in `modules/packages/_<name>/package.nix`. Register plain `callPackage` outputs in `modules/packages/packages.nix`. Keep custom wiring in a dedicated flake module.
 - Home Manager modules: `modules/home-manager/shells/cli/<tool>.nix`
-- AI profile: `modules/home-manager/topics/ai/ai.nix`
-- Skills: `modules/home-manager/topics/ai/skills/<name>/SKILL.md`
+- AI profile: `modules/home-manager/toolkits/ai/ai.nix`
+- Skills: `modules/home-manager/toolkits/ai/skills/<name>/SKILL.md`
 
 ## Rules
 

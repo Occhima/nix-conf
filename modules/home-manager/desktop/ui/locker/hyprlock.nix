@@ -30,6 +30,15 @@ in
             };
           };
 
+          services.hypridle = {
+            enable = true;
+            settings.general = {
+              lock_cmd = "pidof hyprlock || hyprlock";
+              before_sleep_cmd = "loginctl lock-session";
+              after_sleep_cmd = "hyprctl dispatch dpms on || niri msg action power-on-monitors";
+            };
+          };
+
           wayland.windowManager.hyprland.settings =
             hyprlandLib.mkBinds config.wayland.windowManager.hyprland.configType
               [
@@ -45,10 +54,12 @@ in
     };
 
   flake.modules.homeManager.niri = {
-    programs.niri.settings.binds."Mod+L" = {
-      repeat = false;
-      hotkey-overlay.title = "Lock session";
-      action.spawn = "hyprlock";
+    wayland.windowManager.niri.settings.binds."Mod+L" = {
+      _props = {
+        repeat = false;
+        hotkey-overlay-title = "Lock session";
+      };
+      spawn = "hyprlock";
     };
   };
 }

@@ -2,6 +2,7 @@
   flake.modules.homeManager.niri =
     {
       lib,
+      pkgs,
       ...
     }:
     let
@@ -9,95 +10,130 @@
       focusWorkspaces = lib.listToAttrs (
         map (number: {
           name = "Mod+${toString number}";
-          value.action.focus-workspace = number;
+          value.focus-workspace = number;
         }) workspaceNumbers
       );
       moveToWorkspaces = lib.listToAttrs (
         map (number: {
           name = "Mod+Shift+${toString number}";
-          value.action.move-column-to-workspace = [
-            { focus = false; }
-            number
-          ];
+          value.move-window-to-workspace = {
+            _args = [ number ];
+            _props.focus = false;
+          };
         }) workspaceNumbers
       );
     in
     {
       # This aspect owns compositor mechanics only. Applications add their
       # bindings from their own dendritic modules.
-      programs.niri.settings.binds = {
+      wayland.windowManager.niri.settings.binds = {
         "Mod+K" = {
-          repeat = false;
-          action.close-window = [ ];
+          _props.repeat = false;
+          close-window = { };
         };
         "Mod+Shift+M" = {
-          repeat = false;
-          action.quit.skip-confirmation = true;
+          _props.repeat = false;
+          quit._props.skip-confirmation = true;
         };
-        "Mod+Shift+R" = {
-          repeat = false;
-          action.load-config-file = [ ];
-        };
-        "Mod+V".action.toggle-window-floating = [ ];
-        "Mod+F".action.fullscreen-window = [ ];
+        "Mod+V".toggle-window-floating = { };
+        "Mod+F".fullscreen-window = { };
         "Mod+O" = {
-          repeat = false;
-          action.toggle-overview = [ ];
+          _props.repeat = false;
+          toggle-overview = { };
         };
         "Mod+Shift+Slash" = {
-          repeat = false;
-          action.show-hotkey-overlay = [ ];
+          _props.repeat = false;
+          show-hotkey-overlay = { };
         };
 
-        "Mod+Left".action.focus-column-left = [ ];
-        "Mod+Right".action.focus-column-right = [ ];
-        "Mod+Up".action.focus-window-up = [ ];
-        "Mod+Down".action.focus-window-down = [ ];
-        "Mod+Ctrl+Left".action.move-column-left = [ ];
-        "Mod+Ctrl+Right".action.move-column-right = [ ];
-        "Mod+Ctrl+Up".action.move-window-up = [ ];
-        "Mod+Ctrl+Down".action.move-window-down = [ ];
+        "Mod+Left".focus-column-left = { };
+        "Mod+Right".focus-column-right = { };
+        "Mod+Up".focus-window-up = { };
+        "Mod+Down".focus-window-down = { };
+        "Mod+Ctrl+Left".consume-or-expel-window-left = { };
+        "Mod+Ctrl+Right".consume-or-expel-window-right = { };
+        "Mod+Ctrl+Up".move-window-up = { };
+        "Mod+Ctrl+Down".move-window-down = { };
 
-        "Mod+Shift+Left".action.focus-monitor-left = [ ];
-        "Mod+Shift+Right".action.focus-monitor-right = [ ];
-        "Mod+Shift+Up".action.focus-monitor-up = [ ];
-        "Mod+Shift+Down".action.focus-monitor-down = [ ];
-        "Mod+Ctrl+Shift+Left".action.move-column-to-monitor-left = [ ];
-        "Mod+Ctrl+Shift+Right".action.move-column-to-monitor-right = [ ];
-        "Mod+Ctrl+Shift+Up".action.move-column-to-monitor-up = [ ];
-        "Mod+Ctrl+Shift+Down".action.move-column-to-monitor-down = [ ];
+        "Mod+Shift+Left".focus-monitor-left = { };
+        "Mod+Shift+Right".focus-monitor-right = { };
+        "Mod+Shift+Up".focus-monitor-up = { };
+        "Mod+Shift+Down".focus-monitor-down = { };
+        "Mod+Ctrl+Shift+Left".move-column-to-monitor-left = { };
+        "Mod+Ctrl+Shift+Right".move-column-to-monitor-right = { };
+        "Mod+Ctrl+Shift+Up".move-column-to-monitor-up = { };
+        "Mod+Ctrl+Shift+Down".move-column-to-monitor-down = { };
 
-        "Mod+BracketLeft".action.focus-workspace-up = [ ];
-        "Mod+BracketRight".action.focus-workspace-down = [ ];
+        "Mod+BracketLeft".focus-workspace-up = { };
+        "Mod+BracketRight".focus-workspace-down = { };
         "Mod+WheelScrollUp" = {
-          cooldown-ms = 150;
-          action.focus-workspace-up = [ ];
+          _props.cooldown-ms = 150;
+          focus-workspace-up = { };
         };
         "Mod+WheelScrollDown" = {
-          cooldown-ms = 150;
-          action.focus-workspace-down = [ ];
+          _props.cooldown-ms = 150;
+          focus-workspace-down = { };
         };
-        "Mod+D".action.focus-monitor-next = [ ];
-        "Mod+Shift+D".action.move-column-to-monitor-next = [ ];
+        "Mod+D".focus-monitor-next = { };
+        "Mod+Shift+D".move-column-to-monitor-next = { };
 
-        "Mod+T".action.toggle-column-tabbed-display = [ ];
-        "Mod+Comma".action.consume-window-into-column = [ ];
-        "Mod+Period".action.expel-window-from-column = [ ];
-        "Mod+R".action.switch-preset-column-width = [ ];
-        "Mod+Minus".action.set-column-width = "-10%";
-        "Mod+Equal".action.set-column-width = "+10%";
-        "Mod+Shift+Minus".action.set-window-height = "-10%";
-        "Mod+Shift+Equal".action.set-window-height = "+10%";
+        "Mod+T".toggle-column-tabbed-display = { };
+        "Mod+Comma".consume-window-into-column = { };
+        "Mod+Period".expel-window-from-column = { };
+        "Mod+R".switch-preset-column-width = { };
+        "Mod+Minus".set-column-width = "-10%";
+        "Mod+Equal".set-column-width = "+10%";
+        "Mod+Shift+Minus".set-window-height = "-10%";
+        "Mod+Shift+Equal".set-window-height = "+10%";
         "Mod+C" = {
-          repeat = false;
-          hotkey-overlay.title = "Pick and copy a color";
-          action.spawn-sh = ''
+          _props = {
+            repeat = false;
+            hotkey-overlay-title = "Pick and copy a color";
+          };
+          spawn-sh = ''
             color="$(niri msg pick-color | sed -n 's/^Hex: //p')"
             [ -n "$color" ] && printf '%s' "$color" | wl-copy
           '';
         };
-        "Mod+Ctrl+C".action.center-visible-columns = [ ];
-        "Mod+Tab".action.switch-focus-between-floating-and-tiling = [ ];
+        "Mod+Ctrl+C".center-visible-columns = { };
+        "Mod+M".maximize-column = { };
+        "Mod+Home".focus-column-first = { };
+        "Mod+End".focus-column-last = { };
+        "Mod+Shift+V".switch-focus-between-floating-and-tiling = { };
+
+        "XF86AudioRaiseVolume" = {
+          _props.allow-when-locked = true;
+          spawn-sh = "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+";
+        };
+        "XF86AudioLowerVolume" = {
+          _props.allow-when-locked = true;
+          spawn-sh = "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-";
+        };
+        "XF86AudioMute" = {
+          _props.allow-when-locked = true;
+          spawn-sh = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+        };
+        "XF86AudioPlay" = {
+          _props.allow-when-locked = true;
+          spawn = [
+            (lib.getExe pkgs.playerctl)
+            "play-pause"
+          ];
+        };
+        "XF86AudioNext" = {
+          _props.allow-when-locked = true;
+          spawn = [
+            (lib.getExe pkgs.playerctl)
+            "next"
+          ];
+        };
+        "XF86AudioPrev" = {
+          _props.allow-when-locked = true;
+          spawn = [
+            (lib.getExe pkgs.playerctl)
+            "previous"
+          ];
+        };
       }
       // focusWorkspaces
       // moveToWorkspaces;

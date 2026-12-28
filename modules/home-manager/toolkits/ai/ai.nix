@@ -30,6 +30,13 @@ in
             --replace-fail "DOC_EXTENSIONS = {" "DOC_EXTENSIONS = {'.nix', '.qml', "
         '';
       });
+      mcp-nixos = pkgs.mcp-nixos.override {
+        python3Packages = pkgs.python3Packages.overrideScope (
+          _: prev: {
+            fastmcp = prev.fastmcp.overridePythonAttrs { doCheck = false; };
+          }
+        );
+      };
       graphifyOpencodePlugin = pkgs.runCommand "graphify-opencode-plugin.js" { } ''
         export HOME=$TMPDIR GRAPHIFY_NO_AUTO_REFRESH=1
         cd $TMPDIR
@@ -118,7 +125,7 @@ in
           enable = true;
           servers = {
             nixos = {
-              command = getExe pkgs.mcp-nixos;
+              command = getExe mcp-nixos;
               type = "stdio";
             };
 

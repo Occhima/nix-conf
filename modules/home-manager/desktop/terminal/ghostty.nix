@@ -26,13 +26,13 @@
     };
   };
 
-  flake.modules.homeManager.niri =
-    { config, lib, ... }:
-    {
-      programs.niri.settings.binds."Mod+Q" = lib.mkIf (config.programs.ghostty.enable or false) {
+  flake.modules.homeManager.niri = {
+    wayland.windowManager.niri.settings.binds."Mod+Q" = {
+      _props = {
         repeat = false;
-        hotkey-overlay.title = "Open Ghostty";
-        action.spawn = "ghostty";
+        hotkey-overlay-title = "Open Ghostty";
       };
+      spawn = "ghostty";
     };
+  };
 }

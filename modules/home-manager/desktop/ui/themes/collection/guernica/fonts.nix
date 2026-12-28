@@ -2,9 +2,12 @@
   flake.modules.homeManager.themes-guernica = { pkgs, ... }: {
     home.packages = [
       pkgs.nerd-fonts._0xproto
-      pkgs.aporetic
       pkgs.nerd-fonts.jetbrains-mono
-      pkgs.iosevka-comfy.comfy
+      pkgs.nerd-fonts.iosevka
+      pkgs.ioskeley-mono.nf
+      (pkgs.iosevka-comfy.comfy.override {
+        iosevka = pkgs.iosevka.override { nodejs_latest = pkgs.nodejs; };
+      })
     ];
 
     stylix.fonts = {
@@ -19,8 +22,8 @@
       };
 
       monospace = {
-        package = pkgs.nerd-fonts.iosevka;
-        name = "Iosevka Nerd Font";
+        package = pkgs.ioskeley-mono.nf;
+        name = "IoskeleyMono Nerd Font Mono";
       };
 
       emoji = {

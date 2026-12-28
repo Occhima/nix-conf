@@ -16,6 +16,7 @@
               image = "kalilinux/kali-rolling";
               entry = true;
               init = true;
+              unshare_netns = true;
               home = "${config.home.homeDirectory}/pentesting/kali";
 
               additional_packages = [

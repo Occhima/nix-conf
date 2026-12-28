@@ -7,7 +7,10 @@
 # full host closure on every CI run is too expensive.
 { config, lib, ... }:
 let
-  hosts = lib.filterAttrs (name: _: name != "voyager") config.flake.nixosConfigurations;
+  hosts = removeAttrs config.flake.nixosConfigurations [
+    "voyager"
+    "kali"
+  ];
 in
 {
   perSystem =

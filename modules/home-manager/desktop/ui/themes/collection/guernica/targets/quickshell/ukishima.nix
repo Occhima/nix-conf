@@ -177,7 +177,7 @@ in
   flake.modules.homeManager.niri =
     { config, ... }:
     {
-      programs.niri.settings.binds = lib.listToAttrs (
+      wayland.windowManager.niri.settings.binds = lib.listToAttrs (
         map (binding: {
           name =
             lib.concatMapStrings (modifier: "${lib.toSentenceCase modifier}+") (
@@ -185,9 +185,11 @@ in
             )
             + binding.key;
           value = {
-            repeat = false;
-            hotkey-overlay.title = binding.title;
-            action.spawn = ipcArgs config binding.page;
+            _props = {
+              repeat = false;
+              hotkey-overlay-title = binding.title;
+            };
+            spawn = ipcArgs config binding.page;
           };
         }) surfaceBindings
       );

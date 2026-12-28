@@ -16,7 +16,7 @@
           }
           {
             label = "logout";
-            action = "hyprctl dispatch exit";
+            action = "hyprctl dispatch exit || niri msg action quit --skip-confirmation";
             text = "Logout";
             keybind = "e";
           }

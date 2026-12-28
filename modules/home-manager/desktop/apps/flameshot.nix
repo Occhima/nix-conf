@@ -56,10 +56,12 @@ in
     { config, lib, ... }:
     {
       # Keep Mod+S for Niri's native capture action from the grimblast feature.
-      programs.niri.settings.binds."Mod+Shift+S" = {
-        repeat = false;
-        hotkey-overlay.title = "Open Flameshot";
-        action.spawn = [
+      wayland.windowManager.niri.settings.binds."Mod+Shift+S" = {
+        _props = {
+          repeat = false;
+          hotkey-overlay-title = "Open Flameshot";
+        };
+        spawn = [
           (lib.getExe config.services.flameshot.package)
           "gui"
         ];

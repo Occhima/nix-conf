@@ -12,7 +12,7 @@
  evil-split-window-below t
  show-trailing-whitespace t
  doom-theme 'doom-polykai
- doom-font (font-spec :family "Iosevka Comfy" :size 15 :weight 'SemiBold)
+ doom-font (font-spec :family "IoskeleyMono Nerd Font Mono" :size 15 :weight 'SemiBold)
  doom-variable-pitch-font (font-spec :family "Iosevka Nerd Font Mono" :size 15)
  ;; JuliaMono is not installed; nerd-icons glyphs live in Symbols Nerd Font Mono.
  doom-symbol-font (font-spec :family "Symbols Nerd Font Mono")

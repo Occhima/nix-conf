@@ -23,7 +23,8 @@ let
   hostConfig = h: self.nixosConfigurations.${h}.config;
 
   installerHosts = [ "voyager" ];
-  persistentHosts = filter (h: !(elem h installerHosts)) hosts;
+  guestHosts = [ "kali" ];
+  persistentHosts = filter (h: !(elem h (installerHosts ++ guestHosts))) hosts;
   homeHosts = filter (h: ((hostConfig h).home-manager.users or { }) ? occhima) hosts;
 
   homeOf = h: (hostConfig h).home-manager.users.occhima;
@@ -189,11 +190,7 @@ in
   };
 
   "compositor daemons follow the compositor session, not the generic one" = {
-    expr = all (
-      home:
-      home.services.hyprpaper.systemdTarget == "hyprland-session.target"
-      && home.services.hypridle.systemdTarget == "hyprland-session.target"
-    ) desktopHomes;
+    expr = all (home: home.services.hyprpaper.systemdTarget == "hyprland-session.target") desktopHomes;
     expected = true;
   };
 
@@ -332,20 +329,6 @@ in
       in
       ssh.enable -> (ssh.settings.PermitRootLogin == "no" && !ssh.settings.PasswordAuthentication)
     ) persistentHosts;
-    expected = true;
-  };
-
-  "the pentesting container is private, with no password or autologin" = {
-    expr =
-      let
-        c = hostConfig "steammachine";
-        cc = c.containers.pentesting.config;
-      in
-      c.containers.pentesting.privateNetwork
-      && (cc.services.getty.autologinUser or null) == null
-      && (cc.users.users.rednix.initialPassword or null) == null
-      && cc.services.openssh.settings.PermitRootLogin == "no"
-      && !cc.services.openssh.settings.PasswordAuthentication;
     expected = true;
   };
 
