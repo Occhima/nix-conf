@@ -12,7 +12,6 @@
 
       hook = ''
         codegraph sync
-        rtk init -g
       '';
     in
     {

@@ -13,7 +13,7 @@ Works with Claude Code and OpenCode.
 ├── .claude/settings.json  # Claude Code permissions
 ├── flake.nix
 └── nix/
-    ├── shell.nix          # Dev shell: codegraph sync + rtk init on enter
+    ├── shell.nix          # Dev shell: codegraph sync on enter
     └── modules/
         ├── fmt.nix
         └── pre-commit.nix
@@ -31,7 +31,7 @@ profiles provide them; otherwise add them to the template's dev shell:
 ## Getting Started
 
 ```bash
-nix develop   # enters shell, runs: codegraph sync && rtk init -g
+nix develop   # enters shell, runs: codegraph sync
 ```
 
 ## Harness Config

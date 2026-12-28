@@ -1329,11 +1329,11 @@
     "nyxt-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798400846,
-        "narHash": "sha256-2TiiaikRDbMZMcilU8yT+qjCZNgKx8meWbMGHaQSzo4=",
+        "lastModified": 1798432455,
+        "narHash": "sha256-1oKTi3eo+19/bjzt1O8/FzaIP9QpnczhF+HxLmHh6lA=",
         "owner": "atlas-engineer",
         "repo": "nyxt",
-        "rev": "53094463a206d54f4584a403e8e398a422cb0088",
+        "rev": "c82e5daf80d79e675638bd0920d5112d86986c06",
         "type": "github"
       },
       "original": {

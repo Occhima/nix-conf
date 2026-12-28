@@ -47,6 +47,37 @@ in
         type = "command";
         command = "${graphify}/bin/graphify hook-guard ${mode}";
       };
+      rtkHook = harness: {
+        matcher = "Bash";
+        hooks = [
+          {
+            type = "command";
+            command = "${getExe pkgs.rtk} hook ${harness}";
+          }
+        ];
+      };
+      rtkPlugins = pkgs.runCommand "rtk-plugins" { } ''
+        export HOME=$TMPDIR
+        ${getExe pkgs.rtk} init -g --opencode --no-patch
+        ${getExe pkgs.rtk} init -g --agent pi
+        install -D .config/opencode/plugins/rtk.ts $out/opencode.ts
+        install -D .pi/agent/extensions/rtk.ts $out/pi.ts
+      '';
+      rtkTransform = pkgs.writeShellApplication {
+        name = "jcode-rtk";
+        runtimeInputs = [
+          pkgs.rtk
+          pkgs.jq
+        ];
+        text = ''
+          [ "$JCODE_HOOK_TOOL_NAME" = bash ] || exit 0
+          input=$(cat)
+          cmd=$(jq -r '.command // empty' <<<"$input")
+          new=$(rtk rewrite "$cmd" 2>/dev/null) || true
+          [ -n "$new" ] || exit 0
+          jq -c --arg c "$new" '.command = $c' <<<"$input"
+        '';
+      };
       engram = pkgs.buildGoModule rec {
         pname = "engram";
         version = "1.19.0";
@@ -87,6 +118,7 @@ in
             engram
             graphify
             pkgs.ripwire
+            pkgs.rtk
           ];
         };
 
@@ -105,6 +137,7 @@ in
               matcher = "Read|Glob";
               hooks = [ (graphifyGuard "read") ];
             }
+            (rtkHook "claude")
           ];
         };
         programs.opencode = {
@@ -116,9 +149,37 @@ in
           context = agentsMd;
         };
         xdg.configFile."opencode/plugins/graphify.js".source = graphifyOpencodePlugin;
+        xdg.configFile."opencode/plugins/rtk.ts".source = "${rtkPlugins}/opencode.ts";
+        home.file.".pi/agent/extensions/rtk.ts".source = "${rtkPlugins}/pi.ts";
+        programs.jcode.settings.hooks = {
+          pre_tool_transform = getExe rtkTransform;
+          pre_tool_transform_timeout_ms = 500;
+        };
+        xdg.configFile."rtk/config.toml" = {
+          force = true;
+          source = (pkgs.formats.toml { }).generate "rtk-config.toml" {
+            telemetry = {
+              enabled = false;
+              consent_given = false;
+            };
+            hooks.exclude_commands = [
+              "git push"
+              "cat"
+              "head"
+              "tail"
+              "sed"
+              "grep"
+              "rg"
+              "diff"
+              "wc"
+              "jq"
+            ];
+          };
+        };
         programs.codex = {
           context = agentsMd;
           inherit skills;
+          hooks.PreToolUse = [ (rtkHook "codex") ];
         };
 
         programs.mcp = {

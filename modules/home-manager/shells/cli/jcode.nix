@@ -4,7 +4,13 @@ let
 in
 {
   flake.modules.homeManager.jcode =
-    { pkgs, self', ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      self',
+      ...
+    }:
     let
       tomlFormat = pkgs.formats.toml { };
 
@@ -111,6 +117,16 @@ in
           swarm_model = "inherit";
           swarm_spawn_mode = "inline";
           swarm_model_selection = true;
+          swarm_model_allowlist = [
+            "openai-oauth:gpt-6.3-astra"
+            "claude-oauth:claude-opus-5-6"
+            "openai-oauth:gpt-6.2-astra"
+            "openai-oauth:gpt-6.2-sol"
+            "openai-oauth:gpt-6-luna"
+            "claude-oauth:claude-sonnet-5-6"
+            "claude-oauth:claude-haiku-5-5"
+          ];
+          swarm_effort = "high";
           memory_sidecar_enabled = true;
         };
 
@@ -166,10 +182,18 @@ in
         };
       };
 
-      configFile = tomlFormat.generate "jcode-config" settings;
+      configFile = tomlFormat.generate "jcode-config" config.programs.jcode.settings;
     in
     {
+      options.programs.jcode.settings = lib.mkOption {
+        inherit (tomlFormat) type;
+        default = { };
+        description = "Settings written to {file}`~/.jcode/config.toml`.";
+      };
+
       config = {
+        programs.jcode = { inherit settings; };
+
         home.packages = [ self'.packages.jcode ];
 
         home.file = {
