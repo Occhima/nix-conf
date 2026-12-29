@@ -23,8 +23,8 @@ in
       src = pkgs.fetchFromGitHub {
         owner = "zjeffer";
         repo = "split-monitor-workspaces";
-        rev = "f26d624c2638d0661f3e0352a634650bfd08296d";
-        hash = "sha256-D0pKfzVlRz8VnLIZVaPtr2d+LHYspICllgIz+oQlw98=";
+        rev = "dd46f248e37ccd8d1e39312c45db5a4967b32ce3";
+        hash = "sha256-AoBd5Gp8RwUsIb2rv1XBDd6jknW9kuuTtg/8dAp8bPg=";
       };
 
       smw = call: "function() require(\"split-monitor-workspaces\").${call}() end";
