@@ -17,6 +17,31 @@ Item {
     implicitWidth: 72
     implicitHeight: 158
     opacity: enabled ? 1 : 0.36
+    activeFocusOnTab: true
+
+    Accessible.role: Accessible.Slider
+    Accessible.name: label + " " + Math.round(value * 100) + "%"
+
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Up)
+            valueEdited(Math.min(1, value + 0.05))
+        else if (event.key === Qt.Key_Down)
+            valueEdited(Math.max(0, value - 0.05))
+        else if (glyphClickable && !event.isAutoRepeat && [Qt.Key_M, Qt.Key_Space].includes(event.key))
+            glyphTriggered()
+        else
+            return
+        event.accepted = true
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -5
+        radius: 8
+        color: "transparent"
+        border.width: root.activeFocus ? 1 : 0
+        border.color: Data.Settings.focusRing
+    }
 
     function requestValue(mouseY: real): void {
         valueEdited(Math.max(0, Math.min(1, 1 - mouseY / slider.height)))
@@ -47,7 +72,7 @@ Item {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             width: 1
-            color: Data.Settings.hairline
+            color: Data.Settings.track
         }
 
         Rectangle {
@@ -94,10 +119,12 @@ Item {
         anchors.bottomMargin: 4
         anchors.horizontalCenter: parent.horizontalCenter
         text: root.glyph
-        color: root.accent
+        color: glyphMouse.containsMouse ? Data.Settings.fgColor : root.accent
         font.pixelSize: Data.Settings.fontBase
 
         MouseArea {
+            id: glyphMouse
+            hoverEnabled: true
             anchors.fill: parent
             anchors.margins: -5
             enabled: root.glyphClickable

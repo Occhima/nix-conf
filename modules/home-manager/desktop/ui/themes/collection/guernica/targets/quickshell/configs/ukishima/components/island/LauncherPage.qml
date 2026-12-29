@@ -3,29 +3,44 @@ import QtQuick.Layouts
 import Quickshell
 
 import "root:/data" as Data
+import "root:/services" as Services
 
 Item {
     id: root
 
     readonly property var visibleApplications: [...DesktopEntries.applications.values]
         .filter(entry => entry && !entry.noDisplay)
-        .sort((left, right) => left.name.localeCompare(right.name))
+
+    function matchRank(entry, needle): int {
+        if (!needle.length)
+            return 0
+        const name = entry.name.toLowerCase()
+        if (name.startsWith(needle))
+            return 0
+        if (name.split(/[\s\-_.]+/).some(word => word.startsWith(needle)))
+            return 1
+        if (name.includes(needle))
+            return 2
+        const details = [
+            entry.genericName,
+            entry.comment,
+            ...(entry.keywords ?? []),
+            ...(entry.categories ?? [])
+        ].join(" ").toLowerCase()
+        return details.includes(needle) ? 3 : -1
+    }
 
     function filteredApplications(): var {
         const needle = search.text.trim().toLowerCase()
-        if (!needle.length)
-            return visibleApplications
+        const used = Services.Launches.lastUsed
 
-        return visibleApplications.filter(entry => {
-            const haystack = [
-                entry.name,
-                entry.genericName,
-                entry.comment,
-                ...(entry.keywords ?? []),
-                ...(entry.categories ?? [])
-            ].join(" ").toLowerCase()
-            return haystack.includes(needle)
-        })
+        return visibleApplications
+            .map(entry => ({ entry, rank: matchRank(entry, needle) }))
+            .filter(match => match.rank >= 0)
+            .sort((left, right) => left.rank - right.rank
+                || (used[right.entry.id] ?? 0) - (used[left.entry.id] ?? 0)
+                || left.entry.name.localeCompare(right.entry.name))
+            .map(match => match.entry)
     }
 
     function moveSelection(delta): void {
@@ -41,6 +56,7 @@ Item {
         if (!entry)
             return
         Data.Runtime.closeAll()
+        Services.Launches.record(entry.id)
         entry.execute()
     }
 
@@ -55,7 +71,7 @@ Item {
             icon: "search"
             resultCount: appList.count
             totalCount: root.visibleApplications.length
-            onTextChanged: appList.currentIndex = 0
+            onTextChanged: Qt.callLater(() => appList.currentIndex = 0)
             onMoveRequested: delta => root.moveSelection(delta)
             onAccepted: root.launchSelected()
         }
@@ -77,6 +93,11 @@ Item {
                 required property var modelData
 
                 width: ListView.view.width
+
+                Accessible.role: Accessible.ListItem
+                Accessible.name: modelData.name
+                Accessible.selected: ListView.isCurrentItem
+
                 height: 48
                 radius: 7
                 color: ListView.isCurrentItem
@@ -112,6 +133,7 @@ Item {
                             Layout.fillWidth: true
                             text: appRow.modelData.name
                             color: Data.Settings.fgColor
+                            font.family: "monospace"
                             font.pixelSize: Data.Settings.fontSm
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
@@ -123,15 +145,17 @@ Item {
                                 || (appRow.modelData.categories ?? [])[0]
                                 || "Application"
                             color: Data.Settings.fgDim
+                            font.family: "monospace"
                             font.pixelSize: Data.Settings.fontXs
                             elide: Text.ElideRight
                         }
                     }
 
                     Text {
-                        visible: ListView.isCurrentItem
+                        visible: appRow.ListView.isCurrentItem
                         text: "↵"
                         color: Data.Settings.warmAccent
+                        font.family: "monospace"
                         font.pixelSize: Data.Settings.fontSm
                     }
                 }
@@ -141,8 +165,11 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onEntered: appList.currentIndex = appRow.index
-                    onClicked: root.launchSelected()
+                    onPositionChanged: mouse => Data.Runtime.selectOnMove(rowMouse, mouse, appList, appRow.index)
+                    onClicked: {
+                        appList.currentIndex = appRow.index
+                        root.launchSelected()
+                    }
                 }
             }
 
@@ -151,6 +178,7 @@ Item {
                 visible: appList.count === 0
                 text: "No matching applications"
                 color: Data.Settings.fgDim
+                font.family: "monospace"
                 font.pixelSize: Data.Settings.fontSm
             }
         }

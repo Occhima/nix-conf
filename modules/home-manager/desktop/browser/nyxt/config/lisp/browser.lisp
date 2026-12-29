@@ -27,6 +27,7 @@
 
 (define-configuration nyxt/mode/hint:hint-mode
   ((nyxt/mode/hint:hints-alphabet "DSJKHLFAGNMXCWEIO")
+   (nyxt/mode/hint:y-translation -65)
    (nyxt/mode/hint:hints-selector
     "a, button, input, textarea, details, select, [role=button], [role=link], [onclick], summary")))
 

@@ -1,4 +1,8 @@
-{ ... }: {
+{ config, ... }:
+let
+  inherit (config.flake.lib.guernica) assets;
+in
+{
   flake.modules.homeManager.themes-guernica-zen =
     { config, ... }:
     let
@@ -36,6 +40,7 @@
           "zen.view.grey-out-inactive-windows" = false;
           "zen.view.compact.enable-at-startup" = true;
           "zen.view.sidebar-expanded" = true;
+          "zen.view.use-single-toolbar" = false;
           "zen.view.compact.sidebar-keep-hover.duration" = 400;
           "zen.urlbar.behavior" = "float";
           "zen.workspaces.continue-where-left-off" = true;
@@ -54,9 +59,14 @@
           :root {
             --ink: ${colors.base00};
             --ash: ${colors.base01};
+            --mid: ${colors.base02};
+            --dim: ${colors.base03};
             --paper: ${colors.base05};
             --warn: ${colors.base0E};
+            --live: ${colors.base0D};
+            --mural: url("file://${assets.wallpaper}");
             --sans: "${fonts.sansSerif.name}";
+            --mono: "${fonts.monospace.name}";
           }
 
           ${builtins.readFile ./zen.css}

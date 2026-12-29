@@ -4,17 +4,19 @@ import "root:/data" as Data
 import "root:/services" as Services
 
 Item {
+    Component.onCompleted: outputFader.forceActiveFocus()
+
     Row {
-        anchors.fill: parent
-        anchors.leftMargin: 10
-        anchors.rightMargin: 10
-        spacing: (width - 4 * 72) / 3
+        anchors.top: parent.top
+        anchors.topMargin: 5
+        anchors.horizontalCenter: parent.horizontalCenter
+        spacing: 28
 
         VerticalFader {
             label: "Display"
             glyph: "☀"
             value: Services.Mixer.brightness
-            enabled: Services.Mixer.brightnessReady
+            visible: Services.Mixer.brightnessReady
             accent: Data.Settings.warmAccent
             onValueEdited: value => Services.Mixer.setBrightness(value)
         }
@@ -23,12 +25,13 @@ Item {
             label: "Keyboard"
             glyph: "⌨"
             value: Services.Mixer.keyboardBrightness
-            enabled: Services.Mixer.keyboardBrightnessReady
+            visible: Services.Mixer.keyboardBrightnessReady
             accent: Data.Settings.warmAccent
             onValueEdited: value => Services.Mixer.setKeyboardBrightness(value)
         }
 
         VerticalFader {
+            id: outputFader
             label: Services.Mixer.outputMuted ? "Muted" : "Output"
             glyph: Services.Mixer.outputMuted ? "×" : "♪"
             value: Services.Mixer.outputVolume

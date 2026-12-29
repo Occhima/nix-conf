@@ -1,8 +1,12 @@
 :root {
   --text: color-mix(in srgb, var(--paper) 74%, var(--ink));
-  --hover: color-mix(in srgb, var(--paper) 9%, transparent);
-  --edge: color-mix(in srgb, var(--paper) 16%, transparent);
-  --lift: 0 12px 40px rgb(0 0 0 / 0.38);
+  --hover: color-mix(in srgb, var(--paper) 10%, transparent);
+  --edge: color-mix(in srgb, var(--paper) 12%, transparent);
+  --active: color-mix(in srgb, var(--paper) 14%, transparent);
+  --active-edge: color-mix(in srgb, var(--paper) 32%, transparent);
+  --glass: color-mix(in srgb, var(--ink) 84%, transparent);
+  --blur: blur(28px) saturate(1.1);
+  --morph: 0.23s cubic-bezier(0.215, 0.61, 0.355, 1);
 
   --zen-primary-color: var(--paper) !important;
   --zen-main-browser-background: var(--ink) !important;
@@ -21,7 +25,7 @@
   --toolbarbutton-background-color-active: var(--edge) !important;
   --zen-toolbar-element-bg: transparent !important;
   --zen-toolbar-element-bg-hover: var(--hover) !important;
-  --zen-border-radius-15: 12px !important;
+  --zen-border-radius-15: 15px !important;
   --zen-toolbar-height: 36px !important;
 }
 
@@ -30,8 +34,56 @@
   font-family: var(--sans), sans-serif !important;
 }
 
+::selection {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+}
+
+#urlbar .urlbar-input {
+  font-family: var(--mono), monospace !important;
+}
+
+#urlbar-container,
+#urlbar:not([breakout-extend]) .urlbar-background {
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+
+#urlbar:not([breakout-extend]) .urlbar-input-box {
+  text-align: center;
+}
+
+#nav-bar toolbarbutton:not(:hover, [open]) > .toolbarbutton-icon {
+  opacity: 0.72;
+}
+
+#urlbar .urlbar-input,
+findbar,
+findbar :is(.findbar-textbox, checkbox, label, description) {
+  font-size: 13px !important;
+}
+
 .zen-browser-generic-background::after {
   background: var(--ink) !important;
+}
+
+:root[zen-has-empty-tab="true"] #tabbrowser-tabbox {
+  background:
+    linear-gradient(to top, var(--ink) 2%, transparent 14%),
+    linear-gradient(
+      color-mix(in srgb, var(--ink) 30%, transparent),
+      color-mix(in srgb, var(--ink) 16%, transparent)
+    ),
+    var(--mural) center / auto 104% no-repeat var(--ink) !important;
+
+  @media (min-aspect-ratio: 2/1) {
+    background-size: cover !important;
+  }
+}
+
+.tabbrowser-tab[soundplaying]:not([selected]) .tab-audio-button {
+  --button-text-color-ghost: var(--live) !important;
 }
 
 .tabbrowser-tab:not([selected]) .tab-icon-image {
@@ -40,91 +92,113 @@
   );
 }
 
+.tabbrowser-tab:focus-visible .tab-background {
+  outline: 2px solid var(--paper) !important;
+  outline-offset: -2px !important;
+}
+
 .tabbrowser-tab[selected] {
-  --toolbarbutton-background-color-hover: rgb(0 0 0 / 0.12) !important;
-  color: var(--ink) !important;
+  color: var(--paper) !important;
 
   & .tab-background {
-    background: var(--paper) !important;
+    background: var(--active) !important;
     box-shadow: none !important;
+    outline: 1px solid var(--active-edge) !important;
+    outline-offset: -1px !important;
   }
 
-  & :is(.tab-label, .tab-close-button, .tab-icon-overlay) {
-    color: var(--ink) !important;
-    fill: var(--ink) !important;
+  & .tab-label {
+    color: var(--paper) !important;
+    font-weight: 600 !important;
   }
+}
+
+.zen-workspace-scroll-to-tab {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
 }
 
 :root[zen-compact-mode="true"][zen-sidebar-expanded="true"]:not(
     [zen-single-toolbar="true"],
+    [zen-right-side="true"],
     [customizing],
     [inDOMFullscreen="true"]
   )
   #navigator-toolbox:not([animate="true"]) {
   --island-area: calc(100vh - var(--zen-toolbar-height-with-bookmarks));
   --island-height: calc(var(--island-area) - 16px);
-  --zen-sidebar-width: 280px !important;
-  --zen-compact-float: 8px !important;
+  --zen-sidebar-width: 300px !important;
+  --zen-compact-float: 0px !important;
   --zen-toolbox-padding: 0px !important;
-  --tab-min-height: 32px !important;
+  --tab-min-height: 0px !important;
   --tab-block-margin: 0px !important;
-  width: 296px !important;
+  width: fit-content !important;
   height: fit-content !important;
   max-height: var(--island-height) !important;
   top: var(--zen-toolbar-height-with-bookmarks) !important;
   bottom: 0 !important;
   margin-block: auto !important;
-  left: 0 !important;
+  left: 4px !important;
+  translate: none !important;
+  transition: none !important;
 
   &::before {
     content: "";
     position: absolute;
     top: calc(50% - var(--island-area) / 2);
-    right: 0;
-    width: 9px;
+    left: -4px;
+    width: 8px;
     height: var(--island-area);
   }
 
   &[zen-has-hover]::before {
-    right: auto;
-    left: -8px;
     width: 32px;
     animation: hover-strip 0.3s step-end;
   }
 
   & #titlebar {
-    width: 280px !important;
+    visibility: visible !important;
+    width: 16px !important;
+    min-width: 0 !important;
     height: auto !important;
     max-height: var(--island-height) !important;
     margin-top: 0 !important;
-    padding: 6px !important;
-    border-radius: 12px;
-    box-shadow: var(--lift);
+    padding: 6px 0 !important;
+    border-radius: 8px;
+    overflow: clip;
+    transition:
+      width var(--morph),
+      padding var(--morph),
+      border-radius var(--morph) !important;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    &:is(
-      [zen-has-hover],
-      [zen-user-show],
-      [zen-has-empty-tab],
-      [flash-popup],
-      [has-popup-menu],
-      [movingtab],
-      [zen-compact-mode-active]
+  &
+    #titlebar:not(
+      :has(
+        zen-workspace[active] .tabbrowser-tab:not([zen-empty-tab]),
+        zen-workspace[active] zen-folder,
+        #zen-essentials .tabbrowser-tab,
+        #zen-workspaces-button > toolbarbutton + toolbarbutton
+      )
     ) {
-      transition: none !important;
-
-      & #titlebar {
-        animation: island-open 0.35s cubic-bezier(0.3, 0.6, 0.2, 1);
-      }
-    }
+    visibility: hidden !important;
   }
 
-  & .zen-toolbar-background,
-  & .zen-toolbar-background::before,
-  & .zen-toolbar-background::after {
-    background: var(--ash) !important;
-    border-radius: 12px !important;
+  & #TabsToolbar {
+    padding-inline: 0 !important;
+  }
+
+  & .zen-toolbar-background {
+    background: var(--glass) !important;
+    backdrop-filter: var(--blur) !important;
+    border: 1px solid var(--edge) !important;
+    border-radius: inherit !important;
+    box-shadow: none !important;
+
+    &::before,
+    &::after {
+      display: none !important;
+    }
   }
 
   &
@@ -137,6 +211,8 @@
       #tabbrowser-arrowscrollbox
     ) {
     flex: 0 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
     height: auto !important;
     min-height: 0 !important;
   }
@@ -146,7 +222,7 @@
     position: relative !important;
     width: 100% !important;
     height: auto !important;
-    max-height: calc(var(--island-height) - 12px) !important;
+    max-height: calc(var(--island-height) - 20px) !important;
   }
 
   &
@@ -166,81 +242,190 @@
   }
 
   & .zen-workspace-tabs-section {
+    min-width: 0 !important;
     padding-inline: 0 !important;
     margin-inline: 0 !important;
   }
 
-  & .tabbrowser-tab:not([zen-essential]) {
-    min-height: 32px !important;
+  & .tabbrowser-tab {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 9px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
     padding: 0 !important;
+    transition: height var(--morph) !important;
+
+    &[selected] {
+      height: 21px !important;
+    }
+
+    & .tab-stack {
+      min-height: 0 !important;
+      height: 100% !important;
+    }
 
     & .tab-background {
-      min-height: 32px !important;
-      margin: 0 !important;
-      border-radius: 7px !important;
+      min-height: 0 !important;
+      margin: 2px 6px !important;
+      border-radius: 2px !important;
+      background: var(--dim) !important;
+      outline: 0 !important;
+      transition:
+        margin var(--morph),
+        border-radius var(--morph),
+        background-color var(--morph) !important;
+    }
+
+    &[pending] .tab-background {
+      background: var(--mid) !important;
+    }
+
+    &[soundplaying] .tab-background {
+      background: var(--live) !important;
+    }
+
+    &[selected] .tab-background {
+      background: var(--paper) !important;
+    }
+
+    & .tab-content {
+      min-height: 0 !important;
+      padding-inline: 10px 6px !important;
+      opacity: 0;
     }
 
     & .tab-label {
       font-size: 13px !important;
     }
   }
-}
 
-@keyframes island-open {
-  from {
-    clip-path: inset(50% 100% 50% 0 round 12px);
+  &:not(
+    [zen-has-hover],
+    [zen-user-show],
+    [zen-has-empty-tab],
+    [flash-popup],
+    [has-popup-menu],
+    [movingtab],
+    [zen-compact-mode-active]
+  ) {
+    &
+      :is(#TabsToolbar, #titlebar)
+      > :not(.toolbar-items, #TabsToolbar, .zen-toolbar-background),
+    &
+      #TabsToolbar-customization-target
+      > :not(#tabbrowser-tabs, #zen-essentials),
+    & .zen-workspace-scroll-to-tab {
+      display: none !important;
+    }
   }
 
-  80% {
-    clip-path: inset(0 round 12px);
+  &:is(
+    [zen-has-hover],
+    [zen-user-show],
+    [zen-has-empty-tab],
+    [flash-popup],
+    [has-popup-menu],
+    [movingtab],
+    [zen-compact-mode-active]
+  ) {
+    & #titlebar {
+      width: 300px !important;
+      padding: 8px !important;
+      border-radius: 15px;
+    }
+
+    & .tabbrowser-tab {
+      height: 37px !important;
+
+      & .tab-background {
+        margin: 0 0 3px !important;
+        border-radius: 7px !important;
+        background: transparent !important;
+      }
+
+      &:hover .tab-background {
+        background: var(--hover) !important;
+      }
+
+      &[selected] .tab-background {
+        background: var(--active) !important;
+        outline: 1px solid var(--active-edge) !important;
+      }
+
+      & .tab-content {
+        height: 34px !important;
+        opacity: 1;
+        transition: opacity 0.15s 0.08s !important;
+      }
+    }
   }
 
-  to {
-    clip-path: inset(-60px round 12px);
+  @media (prefers-reduced-motion: reduce) {
+    --morph: 0s;
   }
 }
 
 @keyframes hover-strip {
   from {
-    width: calc(100% + 8px);
+    width: 308px;
   }
 }
 
-#urlbar[breakout-extend] .urlbar-background {
-  background: var(--ash) !important;
-  outline: 1px solid var(--edge) !important;
-  box-shadow: var(--lift) !important;
-  backdrop-filter: none !important;
+#urlbar[breakout-extend] {
+  & .urlbar-background {
+    background: var(--glass) !important;
+    backdrop-filter: var(--blur) !important;
+    outline: 1px solid var(--edge) !important;
+    outline-offset: -1px !important;
+    box-shadow: none !important;
+  }
+
+  & .urlbar-input {
+    font-size: 15px !important;
+  }
+}
+
+#urlbar[open][zen-floating-urlbar="true"] {
+  --urlbar-container-height: 50px !important;
+  --zen-urlbar-floating-min-width: min(92%, 640px) !important;
+  --zen-urlbar-width: min(92%, 640px) !important;
+  --zen-urlbar-top: 8px !important;
+  top: 8px !important;
 }
 
 .urlbarView-row {
-  --urlbarview-row-padding-block: 5px !important;
-  --urlbarview-row-min-height: 34px !important;
+  --urlbarview-row-padding-block: 6px !important;
+  --urlbarview-row-min-height: 38px !important;
   border-radius: 7px !important;
+
+  & :is(.urlbarView-title, .urlbarView-action) {
+    font-size: 13px !important;
+  }
 
   & .urlbarView-url {
     color: var(--text) !important;
+    font:
+      11px var(--mono),
+      monospace !important;
   }
 
   &[selected] {
-    background: var(--paper) !important;
+    background: var(--active) !important;
+    outline: 1px solid var(--active-edge) !important;
+    outline-offset: -1px !important;
 
-    & *,
-    & .urlbarView-title-separator::before {
-      color: var(--ink) !important;
-    }
-
-    & .urlbarView-favicon,
-    & .urlbarView-shortcutContent {
-      background: transparent !important;
-      fill: var(--ink) !important;
-      stroke: none !important;
+    & .urlbarView-title {
+      color: var(--paper) !important;
+      font-weight: 600 !important;
     }
   }
 }
 
 #zen-toast-container > * {
-  background: var(--ash) !important;
+  background: var(--glass) !important;
+  backdrop-filter: var(--blur) !important;
   color: var(--paper) !important;
   border: 1px solid var(--edge) !important;
 }
@@ -269,6 +454,7 @@ findbar {
 }
 
 #statuspanel-label {
+  font-family: var(--mono), monospace !important;
   background: var(--ash) !important;
   color: var(--text) !important;
   border: 1px solid var(--edge) !important;

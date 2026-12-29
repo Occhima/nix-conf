@@ -8,6 +8,8 @@ import "root:/services" as Services
 Item {
     id: root
 
+    readonly property real wantedHeight: 46 + Math.max(60, Services.Clipboard.entries.length * 41 - 3)
+
     function filteredEntries(): var {
         const needle = search.text.trim().toLowerCase()
         if (!needle.length)
@@ -41,7 +43,7 @@ Item {
             icon: "clipboard"
             resultCount: entryList.count
             totalCount: Services.Clipboard.entries.length
-            onTextChanged: entryList.currentIndex = 0
+            onTextChanged: Qt.callLater(() => entryList.currentIndex = 0)
             onMoveRequested: delta => root.moveSelection(delta)
             onAccepted: root.copySelected()
         }
@@ -66,6 +68,11 @@ Item {
                 required property var modelData
 
                 width: ListView.view.width
+
+                Accessible.role: Accessible.ListItem
+                Accessible.name: modelData.text
+                Accessible.selected: ListView.isCurrentItem
+
                 height: 38
                 radius: 6
                 color: ListView.isCurrentItem
@@ -92,9 +99,10 @@ Item {
                     anchors.right: parent.right
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: ListView.isCurrentItem
+                    visible: entryRow.ListView.isCurrentItem
                     text: "→"
                     color: Data.Settings.warmAccent
+                    font.family: "monospace"
                     font.pixelSize: Data.Settings.fontSm
                 }
 
@@ -103,8 +111,11 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onEntered: entryList.currentIndex = entryRow.index
-                    onClicked: root.copySelected()
+                    onPositionChanged: mouse => Data.Runtime.selectOnMove(rowMouse, mouse, entryList, entryRow.index)
+                    onClicked: {
+                        entryList.currentIndex = entryRow.index
+                        root.copySelected()
+                    }
                 }
             }
 
@@ -117,6 +128,7 @@ Item {
                         ? "Clipboard history is empty"
                         : "cliphist and wl-copy are not in PATH"
                 color: Data.Settings.fgDim
+                font.family: "monospace"
                 font.pixelSize: Data.Settings.fontSm
             }
         }

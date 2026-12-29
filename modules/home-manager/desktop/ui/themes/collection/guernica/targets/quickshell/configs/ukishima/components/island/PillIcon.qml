@@ -8,11 +8,16 @@ Rectangle {
 
     property string glyph: ""
     property string text: ""
+    property string label: ""
     property color accent: Data.Settings.fgColor
     property bool selected: false
     property bool unread: false
 
     signal triggered()
+
+    Accessible.role: Accessible.Button
+    Accessible.name: label
+    Accessible.onPressAction: triggered()
 
     implicitWidth: iconRow.implicitWidth + 8
     implicitHeight: 28
@@ -64,10 +69,17 @@ Rectangle {
     MouseArea {
         id: iconMouse
         anchors.fill: parent
-        anchors.margins: -5
+        anchors.leftMargin: -2
+        anchors.rightMargin: -2
+        anchors.topMargin: -5
+        anchors.bottomMargin: -5
         enabled: root.enabled
         hoverEnabled: true
         cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onContainsMouseChanged: {
+            if (containsMouse) Data.Runtime.hintItem = root
+            else if (Data.Runtime.hintItem === root) Data.Runtime.hintItem = null
+        }
         onClicked: root.triggered()
     }
 }

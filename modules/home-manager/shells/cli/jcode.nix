@@ -183,12 +183,56 @@ in
       };
 
       configFile = tomlFormat.generate "jcode-config" config.programs.jcode.settings;
+
+      jsonFormat = pkgs.formats.json { };
+
+      toJcodeEnv = lib.mapAttrs (
+        _: value:
+        let
+          var = builtins.match "[{]+env:([A-Za-z0-9_]+)[}]+" value;
+        in
+        if var == null then value else "\${${lib.head var}:-}"
+      );
+
+      toJcodeServer =
+        name: server:
+        lib.hm.mcp.transformMcpServer {
+          inherit server;
+          extraTransforms = [
+            lib.hm.mcp.addType
+            (lib.hm.mcp.wrapEnvFilesCommand { inherit pkgs name; })
+            (
+              s:
+              s
+              // {
+                env = toJcodeEnv s.env;
+                headers = toJcodeEnv s.headers;
+              }
+            )
+          ];
+        };
+
+      mcpFile = jsonFormat.generate "jcode-mcp.json" {
+        mcpServers =
+          lib.mapAttrs toJcodeServer (
+            lib.optionalAttrs config.programs.mcp.enable config.programs.mcp.servers
+          )
+          // config.programs.jcode.mcpServers;
+      };
     in
     {
-      options.programs.jcode.settings = lib.mkOption {
-        inherit (tomlFormat) type;
-        default = { };
-        description = "Settings written to {file}`~/.jcode/config.toml`.";
+      options.programs.jcode = {
+        settings = lib.mkOption {
+          inherit (tomlFormat) type;
+          default = { };
+          description = "Settings written to {file}`~/.jcode/config.toml`.";
+        };
+
+        mcpServers = lib.mkOption {
+          type = lib.types.attrsOf jsonFormat.type;
+          default = { };
+          description = "Extra servers merged over {option}`programs.mcp.servers` in {file}`~/.jcode/mcp.json`.";
+        };
       };
 
       config = {
@@ -198,6 +242,7 @@ in
 
         home.file = {
           ".jcode/config.toml".source = configFile;
+          ".jcode/mcp.json".source = mcpFile;
           ".config/agents/skills".source = aiAssets.skills;
           ".config/AGENTS.md".source = aiAssets.agentsMd;
           ".jcode/prompt-overlay.md".source = aiAssets.agentsMd;

@@ -2,6 +2,7 @@
 # project stuff
 .projectile-cache.eld
 .pre-commit-config.yaml
+.impeccable
 *.fd
 result
 .direnv

@@ -15,6 +15,7 @@
       bin = getExe computer-use-linux;
       plugin = "computer-use-linux@computer-use-linux";
       marketplace = "${computer-use-linux.src}";
+      skill = "${marketplace}/skills/computer-use-linux";
     in
     {
       home.packages = [ computer-use-linux ];
@@ -34,5 +35,28 @@
       };
 
       programs.codex.plugins = [ "${marketplace}/plugins/computer-use-linux" ];
+
+      programs.opencode = {
+        skills.computer-use-linux = skill;
+        settings.mcp.computer-use-linux = {
+          type = "local";
+          command = [
+            bin
+            "mcp"
+          ];
+        };
+      };
+
+      programs.jcode.mcpServers.computer-use-linux = {
+        command = bin;
+        args = [ "mcp" ];
+        shared = false;
+      };
+
+      home.file = {
+        ".jcode/skills/computer-use-linux".source = skill;
+        ".pi/agent/skills/computer-use-linux".source = skill;
+        ".pi/agent/extensions/computer-use-linux".source = marketplace;
+      };
     };
 }

@@ -9,6 +9,26 @@ import "root:/services" as Services
 Item {
     id: root
 
+    readonly property real wantedHeight: 36 + Math.max(60, deviceList.count * 43 - 3)
+
+    function toggleDevice(device): void {
+        if (!device)
+            return
+        if (device.connected)
+            Services.Bluetooth.disconnectDevice(device)
+        else if (device.paired)
+            Services.Bluetooth.connectDevice(device)
+        else
+            device.pair()
+    }
+
+    Component.onCompleted: {
+        if (deviceList.count > 0)
+            deviceList.forceActiveFocus()
+        else
+            powerAction.forceActiveFocus()
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 8
@@ -41,6 +61,7 @@ Item {
             }
 
             TextAction {
+                id: powerAction
                 label: Services.Bluetooth.powered ? "power: on" : "power: off"
                 active: Services.Bluetooth.powered
                 onTriggered: Services.Bluetooth.toggle()
@@ -55,6 +76,9 @@ Item {
             model: Services.Bluetooth.devices
             spacing: 3
             clip: true
+            activeFocusOnTab: count > 0
+            Keys.onReturnPressed: root.toggleDevice(currentItem?.modelData)
+            Keys.onEnterPressed: root.toggleDevice(currentItem?.modelData)
 
             delegate: Rectangle {
                 id: deviceRow
@@ -64,11 +88,17 @@ Item {
 
                 readonly property bool connected: modelData?.connected ?? false
                 readonly property bool paired: modelData?.paired ?? false
+                readonly property bool current: ListView.isCurrentItem && deviceList.activeFocus
+
+                Accessible.role: Accessible.ListItem
+                Accessible.name: modelData?.name ?? ""
 
                 width: ListView.view.width
                 height: 40
                 radius: 6
-                color: rowHover.hovered ? Data.Settings.hoverBg : "transparent"
+                color: rowHover.hovered || current ? Data.Settings.hoverBg : "transparent"
+                border.width: current ? 1 : 0
+                border.color: Data.Settings.focusRing
 
                 RowLayout {
                     anchors.fill: parent
@@ -118,20 +148,14 @@ Item {
                     }
 
                     TextAction {
-                        active: rowHover.hovered
+                        activeFocusOnTab: false
+                        active: rowHover.hovered || deviceRow.current
                         label: deviceRow.connected
                             ? "disconnect →"
                             : deviceRow.paired
                                 ? "connect →"
                                 : "pair →"
-                        onTriggered: {
-                            if (deviceRow.connected)
-                                Services.Bluetooth.disconnectDevice(deviceRow.modelData)
-                            else if (deviceRow.paired)
-                                Services.Bluetooth.connectDevice(deviceRow.modelData)
-                            else
-                                deviceRow.modelData.pair()
-                        }
+                        onTriggered: root.toggleDevice(deviceRow.modelData)
                     }
                 }
 
@@ -150,31 +174,6 @@ Item {
                 font.family: "monospace"
                 font.pixelSize: Data.Settings.fontSm
             }
-        }
-    }
-
-    component TextAction: Text {
-        property string label
-        property bool active: false
-        signal triggered()
-
-        text: label
-        color: !enabled
-            ? Qt.alpha(Data.Settings.fgDim, 0.5)
-            : active || actionMouse.containsMouse
-                ? Data.Settings.warmAccent
-                : Data.Settings.fgDim
-        font.family: "monospace"
-        font.pixelSize: Data.Settings.fontXs
-
-        MouseArea {
-            id: actionMouse
-            anchors.fill: parent
-            anchors.margins: -4
-            enabled: parent.enabled
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: parent.triggered()
         }
     }
 }

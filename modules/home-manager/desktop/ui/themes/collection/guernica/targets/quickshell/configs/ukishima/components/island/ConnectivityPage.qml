@@ -8,6 +8,8 @@ import "root:/services" as Services
 Item {
     id: root
 
+    Component.onCompleted: firstAction.forceActiveFocus()
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 3
@@ -20,6 +22,8 @@ Item {
             live: Services.Networking.wifiConnected
 
             TextAction {
+                id: firstAction
+                name: "Wi-Fi"
                 label: Services.Networking.wifiEnabled ? "on" : "off"
                 active: Services.Networking.wifiEnabled
                 onTriggered: Services.Networking.toggleWifi()
@@ -33,7 +37,10 @@ Item {
 
             TextAction {
                 label: "settings →"
-                onTriggered: Quickshell.execDetached(["qs-network-settings"])
+                onTriggered: {
+                    Data.Runtime.closeAll()
+                    Quickshell.execDetached(["qs-network-settings"])
+                }
             }
         }
 
@@ -46,90 +53,14 @@ Item {
 
             TextAction {
                 label: "devices →"
-                onTriggered: Data.Runtime.togglePage("bluetooth")
+                onTriggered: Data.Runtime.openPage("bluetooth")
             }
 
             TextAction {
+                name: "Bluetooth power"
                 label: Services.Bluetooth.powered ? "on" : "off"
                 active: Services.Bluetooth.powered
                 onTriggered: Services.Bluetooth.toggle()
-            }
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 1
-            Layout.topMargin: 4
-            Layout.bottomMargin: 4
-            color: Data.Settings.hairline
-        }
-
-        StatusRow {
-            label: "volume"
-            live: !Services.Pipewire.muted
-
-            Item {
-                id: volumeTrack
-
-                Layout.fillWidth: true
-                Layout.preferredHeight: 14
-
-                readonly property real level: Services.Pipewire.sinkReady ? Services.Pipewire.volume : 0
-
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    height: 2
-                    color: Data.Settings.bgLighter
-
-                    Rectangle {
-                        width: parent.width * Data.Utils.clamp01(volumeTrack.level)
-                        height: parent.height
-                        color: Services.Pipewire.muted ? Data.Settings.fgDim : Data.Settings.fgColor
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    enabled: Services.Pipewire.sinkReady
-                    cursorShape: Qt.PointingHandCursor
-                    onPressed: mouse => Services.Pipewire.setVolume(Data.Utils.clamp01(mouse.x / width))
-                    onPositionChanged: mouse => {
-                        if (pressed)
-                            Services.Pipewire.setVolume(Data.Utils.clamp01(mouse.x / width))
-                    }
-                }
-            }
-
-            Text {
-                Layout.preferredWidth: 34
-                horizontalAlignment: Text.AlignRight
-                text: Services.Pipewire.sinkReady
-                    ? Math.round(Services.Pipewire.volume * 100) + "%"
-                    : "--%"
-                color: Data.Settings.fgDim
-                font.family: "monospace"
-                font.pixelSize: Data.Settings.fontXs
-            }
-
-            TextAction {
-                label: Services.Pipewire.muted ? "muted" : "mute"
-                active: Services.Pipewire.muted
-                enabled: Services.Pipewire.sinkReady
-                onTriggered: Services.Pipewire.toggleMute()
-            }
-        }
-
-        StatusRow {
-            visible: Data.Settings.notificationsEnabled
-            label: "dnd"
-            value: Services.Notifications.count + " saved"
-
-            TextAction {
-                label: Services.Notifications.dnd ? "on" : "off"
-                active: Services.Notifications.dnd
-                onTriggered: Services.Notifications.toggleDnd()
             }
         }
 
@@ -180,31 +111,6 @@ Item {
                 font.weight: row.live ? Font.DemiBold : Font.Normal
                 elide: Text.ElideRight
             }
-        }
-    }
-
-    component TextAction: Text {
-        property bool active: false
-        property string label
-        signal triggered()
-
-        color: !enabled
-            ? Qt.alpha(Data.Settings.fgDim, 0.5)
-            : active || actionMouse.containsMouse
-                ? Data.Settings.warmAccent
-                : Data.Settings.fgDim
-        font.family: "monospace"
-        font.pixelSize: Data.Settings.fontXs
-        text: label
-
-        MouseArea {
-            id: actionMouse
-            anchors.fill: parent
-            anchors.margins: -4
-            enabled: parent.enabled
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: parent.triggered()
         }
     }
 }

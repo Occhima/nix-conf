@@ -78,24 +78,24 @@ Indentation comes from nested .node divs (see CSS), not spaces."
              :top "0"
              :padding "6px 14px"
              :background-color ,theme:background-color
-             :color ,(%hairline theme:primary-color 0.45)
+             :color ,theme:primary-color
              :border-bottom ,(format nil "1px solid ~a" (%hairline theme:primary-color 0.15)))
     `(.node :padding-left "1.5ch"
             :white-space "pre-wrap"
             :word-break "break-all")
     `(main :padding "10px 8px 40px 6px")
-    `(.tag :color ,theme:secondary-color)
+    `(.tag :color ,theme:on-background-color)
     `(.attr :color ,theme:action-color)
-    `(.val :color ,theme:warning-color)
+    `(.val :color ,theme:highlight-color+)
     `(.text :color ,theme:primary-color)
-    `(.comment :color ,(%hairline theme:primary-color 0.55))))
+    `(.comment :color ,theme:primary-color :font-style "italic")))
 
 (defun %source-page (url source)
   "Full HTML page for the source of URL."
   (spinneret:with-html-string
     (:html
      (:head (:title (format nil "view-source:~a" url))
-            (:style (%source-css)))
+            (:style (:raw (%source-css))))
      (:body
       (:header (:code (format nil "view-source:~a" url)))
       (:main
@@ -105,9 +105,9 @@ Indentation comes from nested .node divs (see CSS), not spaces."
                      (%source-serialize child out))))
            (:p "No buffer loaded this URL; load the page, then view its source.")))))))
 
-(define-internal-scheme "view-source"
+(define-internal-scheme "nyxt-source"
   (lambda (url)
-    (let ((source-url (quri:uri-path (quri:uri url))))
+    (let ((source-url (nyxt/mode/document::source-url url)))
       (values (%source-page source-url (ignore-errors (nyxt/mode/document:get-url-source source-url)))
               "text/html; charset=utf-8")))
   (lambda (condition)

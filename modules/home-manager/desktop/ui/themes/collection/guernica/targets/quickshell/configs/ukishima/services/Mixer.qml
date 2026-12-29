@@ -25,6 +25,8 @@ Singleton {
     property bool brightnessReady: false
     property bool keyboardBrightnessReady: false
 
+    readonly property int faderCount: 2 + (brightnessReady ? 1 : 0) + (keyboardBrightnessReady ? 1 : 0)
+
     PwObjectTracker {
         objects: [root.sink, root.source].filter(node => node !== null)
     }
@@ -90,7 +92,7 @@ Singleton {
 
     Process {
         id: brightnessQuery
-        command: ["brightnessctl", "-m"]
+        command: ["brightnessctl", "-m", "-c", "backlight"]
         stdout: StdioCollector {
             onStreamFinished: root.parseBrightness(text, false)
         }
@@ -124,6 +126,8 @@ Singleton {
             }
             brightnessSet.command = [
                 "brightnessctl",
+                "-c",
+                "backlight",
                 "set",
                 Math.round(root.pendingBrightness * 100) + "%"
             ]

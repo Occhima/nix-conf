@@ -3,7 +3,7 @@
 (defvar *which-key-delay* 0.4
   "Seconds to wait after a prefix key before showing its continuations.")
 
-(defvar *which-key-max-height-ratio* 0.4
+(defvar *which-key-max-height-ratio* 0.6
   "Largest share of the window the popup may cover; it scrolls past that.")
 
 (defvar *which-key-labels* (make-hash-table :synchronized t :test 'equal)
@@ -22,6 +22,15 @@
      (command (symbol-name (name value)))
      (t (princ-to-string value)))))
 
+(defun %key-label (key)
+  "KEY as typed: Shift chords become the shifted character."
+  (let ((base (str:replace-all "hyphen" "-" key)))
+    (cond ((string= base "s-=") "+")
+          ((and (= (length base) 3) (str:starts-with-p "s-" base)
+                (alpha-char-p (char base 2)))
+           (string-upcase (subseq base 2)))
+          (t base))))
+
 (defun %which-key-entries (keymaps prefix)
   "Sorted (KEY LABEL PREFIX-P) for every key that can follow PREFIX in KEYMAPS."
   (let ((start (str:concat prefix " "))
@@ -38,9 +47,13 @@
                 for bound = (ignore-errors (keymaps:lookup-key keyspec keymaps))
                 when bound
                   collect (if (keymaps:keymap-p bound)
-                              (list key (gethash keyspec *which-key-labels* "+prefix") t)
-                              (list key (%binding-label bound) nil)))
-          #'string< :key #'first)))
+                              (list (%key-label key)
+                                    (gethash keyspec *which-key-labels* "+prefix") t)
+                              (list (%key-label key) (%binding-label bound) nil)))
+          (lambda (a b)
+            (cond ((not (eq (third a) (third b))) (third a))
+                  ((string-equal (first a) (first b)) (string> (first a) (first b)))
+                  (t (string-lessp (first a) (first b))))))))
 
 (defun %which-key-css ()
   (theme:themed-css (theme *browser*)
@@ -52,24 +65,21 @@
       :height "100vh"
       :overflow-y "auto"
       :padding "10px 16px 12px"
-      :background-color ,(%hairline theme:background-color 0.84)
+      :background-color ,theme:background-color
       :color ,theme:on-background-color
       :font-family ,(%mono-stack theme:monospace-font-family)
       :font-size "12px"
       :line-height "18px")
     `(".wk-prefix"
       :color ,theme:primary-color
-      :font-size "10px"
-      :letter-spacing "0.10em"
-      :text-transform "uppercase"
       :margin-bottom "8px")
     '(".wk-grid"
-      :display "grid"
-      :grid-template-columns "repeat(auto-fill, minmax(220px, 1fr))"
-      :gap "0 24px")
+      :columns "220px"
+      :column-gap "24px")
     '(".wk-item"
       :display "flex"
       :gap "10px"
+      :break-inside "avoid"
       :white-space "nowrap"
       :overflow "hidden")
     `(".wk-key"
@@ -103,7 +113,7 @@
 (defun %which-key-height (entries width window-height)
   (let* ((columns (max 1 (floor (- width 32) 244)))
          (rows (ceiling (length entries) columns)))
-    (min (+ 40 (* 18 rows))
+    (min (+ 48 (* 18 rows))
          (floor (* window-height *which-key-max-height-ratio*)))))
 
 (defun %which-key-show (window prefix entries)

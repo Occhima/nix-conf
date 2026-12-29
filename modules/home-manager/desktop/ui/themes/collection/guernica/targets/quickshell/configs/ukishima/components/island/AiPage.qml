@@ -10,12 +10,12 @@ Item {
     function send(): void {
         if (Services.Ai.busy || search.text.trim().length === 0)
             return
-        Services.Ai.send(search.text.trim())
-        search.text = ""
+        if (Services.Ai.send(search.text.trim()))
+            search.text = ""
     }
 
     readonly property var actions: [
-        { key: "Alt+D", label: "talk", run: () => Data.Runtime.activePage = "voice" },
+        { key: "Alt+D", label: "talk", run: () => Data.Runtime.openPage("voice") },
         { key: "Alt+N", label: "new", run: () => Services.Ai.newChat() }
     ]
 
@@ -41,7 +41,9 @@ Item {
             Layout.fillWidth: true
             placeholder: "Ask"
             icon: "ai"
-            meta: Services.Ai.busy ? "thinking" : Services.Ai.model.id
+            meta: Services.Ai.busy
+                ? "thinking"
+                : Services.Ai.available ? Services.Ai.model.id : "opencode offline, Enter retries"
             onAccepted: root.send()
         }
 
@@ -125,6 +127,7 @@ Item {
                     MouseArea {
                         id: actionMouse
                         anchors.fill: parent
+                        anchors.margins: -5
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: modelData.run()

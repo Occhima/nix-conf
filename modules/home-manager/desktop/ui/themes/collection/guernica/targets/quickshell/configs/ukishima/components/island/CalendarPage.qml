@@ -10,6 +10,24 @@ Item {
     property date displayDate: Data.Time.now
     readonly property date today: Data.Time.now
 
+    function shiftMonth(delta): void {
+        displayDate = new Date(displayDate.getFullYear(), displayDate.getMonth() + delta, 1)
+    }
+
+    Component.onCompleted: forceActiveFocus()
+
+    Keys.onPressed: event => {
+        if ([Qt.Key_Left, Qt.Key_Up].includes(event.key))
+            shiftMonth(-1)
+        else if ([Qt.Key_Right, Qt.Key_Down].includes(event.key))
+            shiftMonth(1)
+        else if (event.key === Qt.Key_Home)
+            displayDate = Data.Time.now
+        else
+            return
+        event.accepted = true
+    }
+
     function isToday(cell): bool {
         return cell.current
             && cell.day === today.getDate()
@@ -74,6 +92,7 @@ Item {
                 Layout.fillWidth: true
                 text: Services.Weather.description + "  ·  " + Services.Weather.humidity
                 color: Data.Settings.fgDim
+                font.family: "monospace"
                 font.pixelSize: Data.Settings.fontXs
                 elide: Text.ElideRight
             }
@@ -100,7 +119,8 @@ Item {
                         spacing: 2
 
                         Text {
-                            Layout.alignment: Qt.AlignHCenter
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
                             text: {
                                 const date = new Date(parent.modelData.date + "T00:00:00")
                                 return isNaN(date.getTime()) ? "--" : Qt.formatDate(date, "ddd").slice(0, 1)
@@ -110,14 +130,16 @@ Item {
                             font.pixelSize: Data.Settings.fontXs
                         }
                         Text {
-                            Layout.alignment: Qt.AlignHCenter
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
                             text: parent.modelData.symbol
                             color: Data.Settings.fgColor
                             font.pixelSize: Data.Settings.fontSm
                         }
                         Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: parent.modelData.high.replace("°", "")
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
+                            text: parent.modelData.high
                             color: Data.Settings.fgDim
                             font.family: "monospace"
                             font.pixelSize: Data.Settings.fontXs
@@ -156,19 +178,13 @@ Item {
 
                 NavButton {
                     text: "‹"
-                    onClicked: root.displayDate = new Date(
-                        root.displayDate.getFullYear(),
-                        root.displayDate.getMonth() - 1,
-                        1
-                    )
+                    name: "Previous month"
+                    onClicked: root.shiftMonth(-1)
                 }
                 NavButton {
                     text: "›"
-                    onClicked: root.displayDate = new Date(
-                        root.displayDate.getFullYear(),
-                        root.displayDate.getMonth() + 1,
-                        1
-                    )
+                    name: "Next month"
+                    onClicked: root.shiftMonth(1)
                 }
             }
 
@@ -234,10 +250,15 @@ Item {
         id: button
 
         required property string text
+        property string name: text
         signal clicked()
 
-        Layout.preferredWidth: 22
+        Layout.preferredWidth: 28
         Layout.preferredHeight: 22
+
+        Accessible.role: Accessible.Button
+        Accessible.name: name
+        Accessible.onPressAction: clicked()
         radius: 5
         color: navMouse.containsMouse ? Data.Settings.hoverBg : "transparent"
 
@@ -251,6 +272,8 @@ Item {
         MouseArea {
             id: navMouse
             anchors.fill: parent
+            anchors.topMargin: -5
+            anchors.bottomMargin: -5
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: button.clicked()

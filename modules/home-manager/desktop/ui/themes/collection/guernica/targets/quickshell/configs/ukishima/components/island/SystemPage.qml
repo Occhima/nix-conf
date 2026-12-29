@@ -112,7 +112,7 @@ Item {
                 context.lineWidth = 6
                 context.lineCap = "round"
                 context.beginPath()
-                context.strokeStyle = Data.Settings.bgLighter
+                context.strokeStyle = Data.Settings.track
                 context.arc(centerX, centerY, radius, start, start + sweep)
                 context.stroke()
 

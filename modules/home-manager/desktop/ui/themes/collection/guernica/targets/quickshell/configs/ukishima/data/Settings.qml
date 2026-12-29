@@ -14,7 +14,8 @@ Singleton {
     readonly property color bgLightTranslucent: Qt.alpha(bgLight, 0.68)
     readonly property color bgLighter: "#3c4848"
     readonly property color fgColor: "#f8f8f8"
-    readonly property color fgDim: "#909090"
+    readonly property color mutedColor: "#909090"
+    readonly property color fgDim: Qt.tint(mutedColor, Qt.alpha(fgColor, 0.40))
     readonly property color accentColor: "#40c4ff"
     readonly property color warningColor: "#ffb000"
     readonly property color successColor: "#a0ff20"
@@ -31,10 +32,12 @@ Singleton {
     readonly property color borderNormal: Qt.rgba(1, 1, 1, 0.10)
     readonly property color borderHover: Qt.rgba(1, 1, 1, 0.14)
     readonly property color hoverBg: Qt.rgba(1, 1, 1, 0.1)
+    readonly property color track: Qt.alpha(fgColor, 0.22)
+    readonly property color focusRing: Qt.alpha(fgColor, 0.55)
     readonly property color hairline: Qt.alpha(fgColor, 0.12)
     readonly property color edge: Qt.alpha(fgColor, 0.08)
-    readonly property color surface: Qt.alpha(bgColor, 0.48)
-    readonly property color surfaceOpen: Qt.alpha(bgColor, 0.60)
+    readonly property color surface: Qt.alpha(bgColor, 0.80)
+    readonly property color surfaceOpen: Qt.alpha(bgColor, 0.82)
 
     readonly property int rounding: 10
     readonly property int popupRadius: 15
@@ -44,11 +47,12 @@ Singleton {
     readonly property int islandDockRadius: 14
     readonly property int islandDockPadding: 16
 
-    readonly property int animFast: 100
-    readonly property int animShort: 150
-    readonly property int animMedium: 250
-    readonly property int animGlide: 190
-    readonly property int animMorph: 230
+    readonly property bool reducedMotion: Quickshell.env("QS_REDUCED_MOTION") === "1"
+    readonly property int animFast: reducedMotion ? 0 : 100
+    readonly property int animShort: reducedMotion ? 0 : 150
+    readonly property int animMedium: reducedMotion ? 0 : 250
+    readonly property int animGlide: reducedMotion ? 0 : 190
+    readonly property int animMorph: reducedMotion ? 0 : 230
 
     readonly property int spacingXs: 4
     readonly property int spacingSm: 8

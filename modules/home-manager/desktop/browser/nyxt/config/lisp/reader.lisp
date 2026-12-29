@@ -22,7 +22,7 @@
       :margin "0"
       :padding "48px 24px 96px")
     '(article
-      :max-width "42rem"
+      :max-width "38rem"
       :margin "0 auto")
     `(h1
       :font-size "2em"
@@ -36,7 +36,10 @@
     `(a
       :color ,theme:on-background-color
       :text-decoration "none"
-      :border-bottom ,(format nil "1px solid ~a" (%hairline theme:on-background-color 0.30)))
+      :border-bottom ,(format nil "1px solid ~a" (%hairline theme:on-background-color 0.45)))
+    `("::selection"
+      :background-color ,theme:primary-color
+      :color ,theme:on-primary-color)
     '("img, video, figure"
       :max-width "100%"
       :height "auto")
@@ -67,7 +70,8 @@
                     (:raw (alexandria:assoc-value article :content)))))))
       (ps-eval :buffer buffer
         (setf (ps:chain document document-element inner-h-t-m-l) (ps:lisp html))
-        nil))
+        nil)
+      (echo "Reader view. Reload to get the page back."))
     (echo-warning "No article found on this page.")))
 
 (define-command save-article-to-roam (buffer)

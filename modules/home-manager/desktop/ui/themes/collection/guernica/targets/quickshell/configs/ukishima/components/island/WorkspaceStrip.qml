@@ -10,7 +10,7 @@ Row {
 
     required property var screen
 
-    spacing: 5
+    spacing: 0
 
     readonly property bool usingNiri: Boolean(Quickshell.env("NIRI_SOCKET"))
     readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
@@ -39,48 +39,58 @@ Row {
     }
 
     Repeater {
-        model: root.usingNiri ? Math.max(1, root.workspaces.length) : 5
+        model: root.workspaces
 
-        Rectangle {
+        Item {
+            id: cell
+
+            required property var modelData
             required property int index
 
-            readonly property var workspace: root.workspaces[index] ?? null
-            readonly property bool active: workspace?.active ?? false
+            readonly property bool active: modelData?.active ?? false
             readonly property bool occupied: root.usingNiri
-                ? workspace !== null
-                : (workspace?.toplevels?.values?.length ?? 0) > 0
+                || (modelData?.toplevels?.values?.length ?? 0) > 0
 
             anchors.verticalCenter: parent.verticalCenter
-            width: active ? 17 : 5
-            height: 4
-            radius: 2
-            color: active
-                ? Data.Settings.fgColor
-                : occupied
-                    ? Data.Settings.fgDim
-                    : Data.Settings.bgLighter
+            width: mark.width + 8
+            height: 34
 
-            Behavior on width {
-                NumberAnimation {
-                    duration: Data.Settings.animShort
-                    easing.type: Easing.OutCubic
+            Accessible.role: Accessible.Button
+            Accessible.name: "Workspace " + (index + 1)
+            Accessible.selected: active
+
+            Rectangle {
+                id: mark
+
+                anchors.centerIn: parent
+                width: cell.active ? 17 : cell.occupied ? 8 : 4
+                height: 4
+                radius: 2
+                color: cell.active || markMouse.containsMouse
+                    ? Data.Settings.fgColor
+                    : cell.occupied
+                        ? Data.Settings.fgDim
+                        : Qt.alpha(Data.Settings.fgColor, 0.45)
+
+                Behavior on width {
+                    NumberAnimation {
+                        duration: Data.Settings.animShort
+                        easing.type: Easing.OutCubic
+                    }
                 }
-            }
-            Behavior on color {
-                ColorAnimation { duration: Data.Settings.animShort }
+                Behavior on color {
+                    ColorAnimation { duration: Data.Settings.animShort }
+                }
             }
 
             MouseArea {
+                id: markMouse
                 anchors.fill: parent
-                anchors.margins: -4
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
-                    if (root.usingNiri) {
-                        if (parent.workspace?.canActivate)
-                            parent.workspace.activate()
-                    } else {
-                        Hyprland.dispatch("split-workspace " + (parent.index + 1))
-                    }
+                    if (!root.usingNiri || cell.modelData.canActivate)
+                        cell.modelData.activate()
                 }
             }
         }

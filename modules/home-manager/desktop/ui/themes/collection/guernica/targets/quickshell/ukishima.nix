@@ -126,6 +126,18 @@ in
           exec ${pkgs.python3.withPackages (p: [ p.aiortc ])}/bin/python3 -I ${./qs-ai-voice.py}
         '';
       };
+
+      qs-session-exit = pkgs.writeShellApplication {
+        name = "qs-session-exit";
+        text = ''
+          if [ -n "''${NIRI_SOCKET:-}" ]; then
+            exec niri msg action quit --skip-confirmation
+          fi
+          exec hyprctl dispatch ${
+            if config.wayland.windowManager.hyprland.configType == "lua" then "'hl.dsp.exit()'" else "exit"
+          }
+        '';
+      };
     in
     {
       imports = [ hm.themes-guernica-quickshell-common ];
@@ -138,6 +150,7 @@ in
       home.packages = with pkgs; [
         brightnessctl
         qs-ai-voice
+        qs-session-exit
         lucide
         wl-clipboard
       ];

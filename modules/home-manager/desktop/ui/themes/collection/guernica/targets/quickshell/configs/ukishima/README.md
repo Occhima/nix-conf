@@ -11,8 +11,10 @@ variation is implemented for this repository, using its existing Guernica
 services and shared toolkit. The palette, borders, motion, and source-preview
 fallbacks remain Guernica.
 
-The compact dock is always present, so pointer hover never resizes a layer-shell
-window. It morphs only when a surface is opened. The implementation includes
+The compact dock is always present. Hovering it reveals labelled shortcuts on
+both sides while the workspaces and clock stay in place. The layer-shell window
+covers the whole output, so none of these changes resizes it. Surfaces and
+notification previews open only on the focused monitor. The implementation includes
 native application and clipboard search, Bluetooth discovery and connection
 controls, display/keyboard/audio faders, live CPU/memory/network/disk/swap/GPU
 metrics, weather and calendar, media, notifications, network, and power.
@@ -32,7 +34,24 @@ rendered for both Hyprland and Niri:
 | `Super+Ctrl+N`      | notifications      |
 | `Super+Ctrl+I`      | network            |
 | `Super+Ctrl+P`      | power              |
+| `Super+I`           | AI chat            |
+| `Super+Shift+I`     | AI voice           |
+| `Super+Alt+I`       | mute AI voice      |
+| `Super+Alt+O`       | end AI voice       |
 | `Super+Ctrl+Escape` | close              |
+
+Inside a surface, `Tab` or the arrow keys move between controls, `Enter`
+activates the focused one and `Escape` closes. Some surfaces add their own keys:
+
+| Surface       | Keys                                                              |
+| ------------- | ----------------------------------------------------------------- |
+| power         | hold `Enter` for log out, restart and shutdown                    |
+| mixer         | `Up` and `Down` change the level, `M` mutes                       |
+| calendar      | arrow keys change the month, `Home` returns to today              |
+| notifications | `Enter` opens or expands the selected item, `Delete` dismisses it |
+
+Set `QS_REDUCED_MOTION=1` in the service environment to turn off the morph,
+fade and pulse animations.
 
 This is a complete source config and can be launched without rebuilding:
 

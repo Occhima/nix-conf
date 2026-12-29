@@ -9,6 +9,8 @@ import "root:/services" as Services
 Item {
     id: root
 
+    Component.onCompleted: playAction.forceActiveFocus()
+
     readonly property var activePlayer: {
         const players = Mpris.players.values
         for (let i = 0; i < players.length; i++)
@@ -70,7 +72,7 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                text: Data.Utils.safeString(root.activePlayer?.trackArtist, "start an MPRIS player")
+                text: Data.Utils.safeString(root.activePlayer?.trackArtist, "play something and it shows up here")
                 textFormat: Text.PlainText
                 color: Data.Settings.fgDim
                 font.family: "monospace"
@@ -83,7 +85,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 2
-                color: Data.Settings.bgLighter
+                color: Data.Settings.track
 
                 Rectangle {
                     width: parent.width * root.progress
@@ -110,6 +112,7 @@ Item {
                     onTriggered: root.activePlayer.previous()
                 }
                 TextAction {
+                    id: playAction
                     label: root.activePlayer?.isPlaying ? "pause" : "play"
                     active: root.activePlayer?.isPlaying ?? false
                     enabled: root.activePlayer?.canTogglePlaying ?? false
@@ -124,6 +127,7 @@ Item {
                 Item { Layout.fillWidth: true }
 
                 TextAction {
+                    name: Services.Pipewire.muted ? "Unmute" : "Mute"
                     label: !Services.Pipewire.sinkReady
                         ? "vol --%"
                         : Services.Pipewire.muted
@@ -134,31 +138,6 @@ Item {
                     onTriggered: Services.Pipewire.toggleMute()
                 }
             }
-        }
-    }
-
-    component TextAction: Text {
-        property bool active: false
-        property string label
-        signal triggered()
-
-        color: !enabled
-            ? Qt.alpha(Data.Settings.fgDim, 0.5)
-            : active || actionMouse.containsMouse
-                ? Data.Settings.warmAccent
-                : Data.Settings.fgDim
-        font.family: "monospace"
-        font.pixelSize: Data.Settings.fontXs
-        text: label
-
-        MouseArea {
-            id: actionMouse
-            anchors.fill: parent
-            anchors.margins: -4
-            enabled: parent.enabled
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: parent.triggered()
         }
     }
 }

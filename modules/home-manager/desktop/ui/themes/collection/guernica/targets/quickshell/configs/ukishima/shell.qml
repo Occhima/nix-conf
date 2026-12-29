@@ -1,3 +1,4 @@
+//@ pragma UseQApplication
 import Quickshell
 
 import "modules" as Modules

@@ -15,6 +15,7 @@ Singleton {
     property bool sessionReady: false
     property string url: ""
     property string password: ""
+    readonly property bool available: url.length > 0
     readonly property string auth: "Basic " + Qt.btoa("opencode:" + password)
     property string voice: "off"
     property bool voiceWorking: false
@@ -92,7 +93,7 @@ Singleton {
 
     function prompt(text: string): void {
         request("POST", `/api/session/${sessionId}/prompt`, { text, files: [], delivery: "steer" }, status => {
-            if (status >= 300) return root.fail(`opencode returned HTTP ${status}`)
+            if (!root.succeeded(status)) return root.fail(root.failureText(status))
             root.request("POST", `/api/experimental/session/${root.sessionId}/wait`, null, () => {
                 root.busy = false
                 events.running = false
@@ -101,21 +102,40 @@ Singleton {
         })
     }
 
-    function send(text: string): void {
-        if (busy || !url || text.trim().length === 0) return
+    function send(text: string): bool {
+        if (busy || text.trim().length === 0) return false
+        if (!available) {
+            Quickshell.execDetached(["opencode", "serve", "--service"])
+            serviceFile.reload()
+            return false
+        }
         busy = true
         messages = messages.concat([{ role: "user", text }, { role: "assistant", text: "" }])
         events.running = true
-        if (sessionReady) return prompt(text)
+        if (sessionReady) {
+            prompt(text)
+            return true
+        }
         request("POST", "/api/session", { id: sessionId, location: { directory: Quickshell.env("HOME") } }, () => {
             request("POST", `/api/session/${sessionId}/agent`, { agent: root.agent }, () => {
                 root.request("POST", `/api/session/${root.sessionId}/model`, { model: root.model }, status => {
-                    root.sessionReady = status < 300
+                    root.sessionReady = root.succeeded(status)
                     if (root.sessionReady) root.prompt(text)
-                    else root.fail(`opencode returned HTTP ${status}`)
+                    else root.fail(root.failureText(status))
                 })
             })
         })
+        return true
+    }
+
+    function succeeded(status: int): bool {
+        return status >= 200 && status < 300
+    }
+
+    function failureText(status: int): string {
+        return status === 0
+            ? "opencode is not responding. It is restarting; send the message again."
+            : `opencode returned HTTP ${status}`
     }
 
     function fail(reason: string): void {
@@ -140,6 +160,7 @@ Singleton {
     }
 
     FileView {
+        id: serviceFile
         path: Quickshell.env("HOME") + "/.local/state/opencode/service.json"
         watchChanges: true
         onFileChanged: reload()

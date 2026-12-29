@@ -6,44 +6,92 @@ import "root:/data" as Data
 Item {
     id: root
 
-    property int hoveredIndex: -1
+    property int currentIndex: 0
+    property bool holding: false
+    property real holdProgress: 0
 
     readonly property var actions: [
-        {
-            label: "Lock",
-            icon: "system-lock-screen-symbolic",
-            confirm: false,
-            command: ["qs-lock"]
-        },
-        {
-            label: "Log out",
-            icon: "system-log-out-symbolic",
-            confirm: true,
-            command: ["qs-logout"]
-        },
-        {
-            label: "Sleep",
-            icon: "weather-clear-night-symbolic",
-            confirm: false,
-            command: ["systemctl", "suspend"]
-        },
-        {
-            label: "Restart",
-            icon: "system-reboot-symbolic",
-            confirm: true,
-            command: ["systemctl", "reboot"]
-        },
-        {
-            label: "Shutdown",
-            icon: "system-shutdown-symbolic",
-            confirm: true,
-            command: ["systemctl", "poweroff"]
-        }
+        { label: "Lock", icon: "lock", confirm: false, command: ["qs-lock"] },
+        { label: "Log out", icon: "logout", confirm: true, command: ["qs-session-exit"] },
+        { label: "Sleep", icon: "moon", confirm: false, command: ["systemctl", "suspend"] },
+        { label: "Restart", icon: "restart", confirm: true, command: ["systemctl", "reboot"] },
+        { label: "Shutdown", icon: "power", confirm: true, command: ["systemctl", "poweroff"] }
     ]
+    readonly property var current: actions[currentIndex]
 
-    function run(action): void {
+    function run(): void {
+        const command = current.command
         Data.Runtime.closeAll()
-        Quickshell.execDetached(action.command)
+        Quickshell.execDetached(command)
+    }
+
+    function select(index): void {
+        if (index === currentIndex)
+            return
+        release()
+        currentIndex = (index + actions.length) % actions.length
+    }
+
+    function press(): void {
+        if (current.confirm)
+            holding = true
+        else
+            run()
+    }
+
+    function release(): void {
+        holding = false
+    }
+
+    onHoldingChanged: {
+        if (holding) {
+            holdDrain.stop()
+            holdFill.start()
+        } else {
+            holdFill.stop()
+            holdDrain.start()
+        }
+    }
+
+    NumberAnimation {
+        id: holdFill
+        target: root
+        property: "holdProgress"
+        from: 0
+        to: 1
+        duration: 900
+        onFinished: root.run()
+    }
+
+    NumberAnimation {
+        id: holdDrain
+        target: root
+        property: "holdProgress"
+        to: 0
+        duration: Data.Settings.animShort
+    }
+
+    activeFocusOnTab: true
+    onActiveFocusChanged: if (!activeFocus) release()
+    Component.onCompleted: forceActiveFocus()
+
+    Keys.onPressed: event => {
+        if ([Qt.Key_Right, Qt.Key_Down, Qt.Key_Tab].includes(event.key))
+            select(currentIndex + 1)
+        else if ([Qt.Key_Left, Qt.Key_Up, Qt.Key_Backtab].includes(event.key))
+            select(currentIndex - 1)
+        else if ([Qt.Key_Return, Qt.Key_Enter].includes(event.key)) {
+            if (!event.isAutoRepeat)
+                press()
+        } else
+            return
+        event.accepted = true
+    }
+    Keys.onReleased: event => {
+        if (!event.isAutoRepeat && [Qt.Key_Return, Qt.Key_Enter].includes(event.key)) {
+            release()
+            event.accepted = true
+        }
     }
 
     Row {
@@ -51,90 +99,94 @@ Item {
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        spacing: 8
+        spacing: 6
 
         Repeater {
             model: root.actions
 
-            delegate: Row {
+            Item {
                 id: cell
 
                 required property int index
                 required property var modelData
-                spacing: 8
+                readonly property bool selected: root.currentIndex === index
+
+                width: index === 3 ? 74 : 62
+                height: 62
 
                 Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
                     visible: cell.index === 3
-                    width: visible ? 1 : 0
-                    height: 26
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: 30
+                    x: 2
                     color: Data.Settings.hairline
                 }
 
                 Rectangle {
                     id: tile
 
-                    width: 46
-                    height: 46
-                    radius: 13
-                    color: tileMouse.containsMouse
-                        ? Data.Settings.bgLighter
-                        : "transparent"
+                    anchors.right: parent.right
+                    width: 62
+                    height: 62
+                    radius: 10
+                    clip: true
+                    color: cell.selected ? Data.Settings.hoverBg : "transparent"
                     border.width: 1
-                    border.color: tileMouse.containsMouse
-                        ? (cell.modelData.confirm
-                            ? Qt.alpha(Data.Settings.errorColor, 0.42)
-                            : Data.Settings.borderHover)
-                        : Data.Settings.borderSubtle
+                    border.color: !cell.selected
+                        ? Data.Settings.borderSubtle
+                        : cell.modelData.confirm
+                            ? Data.Settings.errorColor
+                            : Data.Settings.focusRing
 
-                    Behavior on color {
-                        ColorAnimation { duration: Data.Settings.animFast }
-                    }
+                    Accessible.role: Accessible.Button
+                    Accessible.name: cell.modelData.label
+                    Accessible.description: cell.modelData.confirm ? "Hold to confirm" : ""
 
                     Rectangle {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
-                        height: tileMouse.pressed && cell.modelData.confirm
-                            ? parent.height
-                            : 0
+                        height: cell.selected ? parent.height * root.holdProgress : 0
                         radius: parent.radius
-                        color: Qt.alpha(Data.Settings.errorColor, 0.16)
-
-                        Behavior on height {
-                            NumberAnimation {
-                                duration: tileMouse.pressed ? 900 : 180
-                                easing.type: Easing.InOutQuad
-                            }
-                        }
+                        color: Qt.alpha(Data.Settings.errorColor, 0.38)
                     }
 
-                    Image {
+                    Column {
                         anchors.centerIn: parent
-                        width: 20
-                        height: 20
-                        sourceSize: Qt.size(width, height)
-                        source: Quickshell.iconPath(cell.modelData.icon)
-                        opacity: tileMouse.containsMouse ? 1 : 0.68
+                        spacing: 6
+
+                        GlyphIcon {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: Data.Settings.iconMd
+                            height: Data.Settings.iconMd
+                            name: cell.modelData.icon
+                            color: cell.selected ? Data.Settings.fgColor : Data.Settings.fgDim
+                        }
+
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: cell.modelData.label
+                            color: cell.selected ? Data.Settings.fgColor : Data.Settings.fgDim
+                            font.family: "monospace"
+                            font.pixelSize: Data.Settings.fontXs
+                        }
                     }
 
                     MouseArea {
-                        id: tileMouse
-
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        pressAndHoldInterval: 900
-                        onContainsMouseChanged: {
-                            if (containsMouse) root.hoveredIndex = cell.index
-                            else if (root.hoveredIndex === cell.index) root.hoveredIndex = -1
+                        onEntered: root.select(cell.index)
+                        onExited: root.release()
+                        onCanceled: root.release()
+                        onPressed: {
+                            root.select(cell.index)
+                            if (cell.modelData.confirm)
+                                root.press()
                         }
-                        onClicked: {
-                            if (!cell.modelData.confirm) root.run(cell.modelData)
-                        }
-                        onPressAndHold: {
-                            if (cell.modelData.confirm) root.run(cell.modelData)
-                        }
+                        onReleased: root.release()
+                        onClicked: if (!cell.modelData.confirm) root.run()
                     }
                 }
             }
@@ -143,16 +195,13 @@ Item {
 
     Text {
         anchors.top: tiles.bottom
-        anchors.topMargin: 8
+        anchors.topMargin: 9
         anchors.horizontalCenter: parent.horizontalCenter
-        text: root.hoveredIndex < 0
-            ? ""
-            : root.actions[root.hoveredIndex].label
-                + (root.actions[root.hoveredIndex].confirm ? " — hold" : "")
-        color: root.hoveredIndex >= 0 && root.actions[root.hoveredIndex].confirm
-            ? Data.Settings.errorColor
-            : Data.Settings.fgDim
-        font.pixelSize: Data.Settings.fontSm
-        font.weight: Font.Medium
+        text: root.current.confirm
+            ? "hold Enter or click to " + root.current.label.toLowerCase()
+            : "Enter or click to " + root.current.label.toLowerCase()
+        color: Data.Settings.fgDim
+        font.family: "monospace"
+        font.pixelSize: Data.Settings.fontXs
     }
 }

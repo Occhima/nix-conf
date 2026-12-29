@@ -5,6 +5,20 @@ import "root:/data" as Data
 import "root:/services" as Services
 
 Item {
+    id: root
+
+    readonly property real wantedHeight: 32 + Math.max(60, notificationList.contentHeight)
+
+    function hasDefault(notification): bool {
+        return [...(notification?.actions ?? [])].some(action => action.identifier === "default")
+    }
+
+    function openCurrent(): void {
+        notificationList.currentItem?.open()
+    }
+
+    Component.onCompleted: notificationList.forceActiveFocus()
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 8
@@ -44,16 +58,37 @@ Item {
             model: Services.Notifications.historyModel
             spacing: 3
             clip: true
+            activeFocusOnTab: count > 0
+            Keys.onReturnPressed: root.openCurrent()
+            Keys.onEnterPressed: root.openCurrent()
+            Keys.onDeletePressed: {
+                if (currentItem)
+                    Services.Notifications.dismiss(currentItem.modelData)
+            }
 
             delegate: Rectangle {
                 id: row
 
                 required property var modelData
+                property bool expanded: false
+                readonly property bool current: ListView.isCurrentItem && notificationList.activeFocus
+
+                function open(): void {
+                    if (root.hasDefault(modelData))
+                        Services.Notifications.invokeDefault(modelData)
+                    else
+                        expanded = !expanded
+                }
+
+                Accessible.role: Accessible.ListItem
+                Accessible.name: modelData?.summary ?? ""
 
                 width: ListView.view.width
                 height: rowContent.implicitHeight + 14
                 radius: 6
-                color: rowHover.hovered ? Data.Settings.hoverBg : "transparent"
+                color: rowHover.hovered || current ? Data.Settings.hoverBg : "transparent"
+                border.width: current ? 1 : 0
+                border.color: Data.Settings.focusRing
 
                 HoverHandler {
                     id: rowHover
@@ -63,7 +98,7 @@ Item {
                     id: rowMouse
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: Services.Notifications.invokeDefault(row.modelData)
+                    onClicked: row.open()
                 }
 
                 ColumnLayout {
@@ -118,7 +153,7 @@ Item {
                             MouseArea {
                                 id: dismissMouse
                                 anchors.fill: parent
-                                anchors.margins: -6
+                                anchors.margins: -8
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: Services.Notifications.dismiss(row.modelData)
@@ -135,7 +170,7 @@ Item {
                         font.family: "monospace"
                         font.pixelSize: Data.Settings.fontXs
                         wrapMode: Text.Wrap
-                        maximumLineCount: 2
+                        maximumLineCount: row.expanded ? 20 : 2
                         elide: Text.ElideRight
                         visible: text !== ""
                     }
@@ -152,31 +187,6 @@ Item {
                 font.family: "monospace"
                 font.pixelSize: Data.Settings.fontSm
             }
-        }
-    }
-
-    component TextAction: Text {
-        property bool active: false
-        signal triggered()
-
-        color: !enabled
-            ? Qt.alpha(Data.Settings.fgDim, 0.5)
-            : active || actionMouse.containsMouse
-                ? Data.Settings.warmAccent
-                : Data.Settings.fgDim
-        font.family: "monospace"
-        font.pixelSize: Data.Settings.fontXs
-        text: label
-        property string label
-
-        MouseArea {
-            id: actionMouse
-            anchors.fill: parent
-            anchors.margins: -4
-            enabled: parent.enabled
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: parent.triggered()
         }
     }
 }

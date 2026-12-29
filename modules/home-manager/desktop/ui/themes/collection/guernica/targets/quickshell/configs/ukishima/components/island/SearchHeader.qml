@@ -37,6 +37,9 @@ Item {
         TextInput {
             id: queryInput
 
+            Accessible.role: Accessible.EditableText
+            Accessible.name: root.placeholder
+
             Layout.fillWidth: true
             color: Data.Settings.fgColor
             selectionColor: Qt.alpha(Data.Settings.warmAccent, 0.38)

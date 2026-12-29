@@ -10,6 +10,41 @@ import "root:/data" as Data
 import "root:/services" as Services
 
 Scope {
+    id: shell
+
+    readonly property var toast: Services.Notifications.toasts[0] ?? null
+    property string toastScreen: ""
+    property bool toastHovered: false
+
+    function dismissToasts(): void {
+        for (const item of [...Services.Notifications.toasts])
+            Services.Notifications.expireToast(item)
+    }
+
+    onToastChanged: {
+        if (!toast)
+            return
+        Data.Runtime.withFocusedScreen(name => toastScreen = name)
+        if (toastTimer.running)
+            toastTimer.restart()
+    }
+
+    Timer {
+        id: toastTimer
+        interval: Services.Notifications.timeoutFor(shell.toast)
+        running: shell.toast !== null && !shell.toastHovered && !Data.Runtime.surfaceOpen
+        onTriggered: shell.dismissToasts()
+    }
+
+    Connections {
+        target: Data.Runtime
+
+        function onActivePageChanged(): void {
+            if (Data.Runtime.activePage === "notifications")
+                shell.dismissToasts()
+        }
+    }
+
     Variants {
         model: Quickshell.screens
 
@@ -48,11 +83,40 @@ Scope {
             required property var modelData
 
             readonly property bool surfaceOpen: Data.Runtime.surfaceOpen
-            readonly property bool searchSurface: Data.Runtime.activePage === "launcher"
-                || Data.Runtime.activePage === "clipboard"
-                || Data.Runtime.activePage === "voice"
-                || Data.Runtime.activePage === "ai"
-            readonly property bool dockExpanded: dockHover.hovered || surfaceOpen
+                && Data.Runtime.targetScreen === modelData.name
+            readonly property bool searchSurface: ["launcher", "clipboard", "voice", "ai"]
+                .includes(Data.Runtime.lastPage)
+            property bool hoverExpanded: false
+            readonly property bool announcing: shell.toast !== null
+                && shell.toastScreen === modelData.name
+                && !surfaceOpen
+                && !hoverExpanded
+            readonly property bool toastHovered: announcing && dockHover.hovered
+            readonly property Item hintItem: Data.Runtime.hintItem?.QsWindow.window === islandWindow
+                ? Data.Runtime.hintItem
+                : null
+
+            function toggle(page): void {
+                Data.Runtime.togglePage(page, modelData.name)
+            }
+
+            onToastHoveredChanged: shell.toastHovered = toastHovered
+
+            Timer {
+                interval: 120
+                running: dockHover.hovered
+                    && !islandWindow.hoverExpanded
+                    && !islandWindow.announcing
+                    && !islandWindow.surfaceOpen
+                onTriggered: islandWindow.hoverExpanded = true
+            }
+
+            Timer {
+                interval: 250
+                running: islandWindow.hoverExpanded && !dockHover.hovered
+                onTriggered: islandWindow.hoverExpanded = false
+            }
+
             readonly property real availableWidth: Math.max(
                 320,
                 (screen?.width ?? 1920) - Data.Settings.spacingXxl * 2
@@ -62,28 +126,41 @@ Scope {
                 launcher: { size: [430, 374], component: launcherPage, title: "", glyph: "search" },
                 clipboard: { size: [430, 350], component: clipboardPage, title: "", glyph: "clipboard" },
                 bluetooth: { size: [420, 340], component: bluetoothPage, title: "Bluetooth", glyph: "bluetooth" },
-                mixer: { size: [420, 272], component: mixerPage, title: "Mixer", glyph: "mixer" },
+                mixer: { size: [Math.max(260, Services.Mixer.faderCount * 100 + 40), 230], component: mixerPage, title: "Mixer", glyph: "mixer" },
                 calendar: { size: [500, 280], component: calendarPage, title: "Weather / Calendar", glyph: Services.Weather.glyph },
                 media: { size: [430, 176], component: mediaPage, title: "Media", glyph: "music" },
-                network: { size: [430, 252], component: connectivityPage, title: "Network",
+                network: { size: [430, 174], component: connectivityPage, title: "Network",
                     glyph: Services.Networking.ethernetConnected ? "ethernet" : "wifi" },
                 notifications: { size: [430, 400], component: notificationsPage, title: "Notifications", glyph: "bell" },
-                power: { size: [370, 176], component: powerPage, title: "Power", glyph: "power" },
+                power: { size: [380, 150], component: powerPage, title: "Power", glyph: "power" },
                 system: { size: [430, 248], component: systemPage, title: "System", glyph: "monitor" },
                 ai: { size: [430, Services.Ai.messages.length > 0 ? Math.round((screen?.height ?? 1200) * 0.5) : 92], component: aiPage, title: "", glyph: "ai" },
                 voice: { size: [420, 120], component: voicePage, title: "", glyph: "mic" }
             })
-            readonly property var page: pages[Data.Runtime.activePage] ?? pages.system
+            readonly property var page: pages[Data.Runtime.lastPage] ?? pages.system
 
+            readonly property real restWidth: core.implicitWidth + Data.Settings.islandDockPadding * 2
             readonly property real targetWidth: Math.min(
                 availableWidth,
                 surfaceOpen
                     ? page.size[0]
-                    : dockRow.implicitWidth + Data.Settings.islandDockPadding * 2
+                    : announcing
+                        ? 420
+                        : hoverExpanded
+                            ? restWidth + leftGroup.implicitWidth + rightGroup.implicitWidth + 24
+                            : restWidth
             )
-            readonly property real targetHeight: surfaceOpen
-                ? page.size[1]
-                : Data.Settings.islandDockHeight
+            readonly property real targetHeight: {
+                if (surfaceOpen) {
+                    const wanted = pageLoader.item?.wantedHeight
+                    return wanted === undefined
+                        ? page.size[1]
+                        : Math.min(page.size[1], wanted + pageLoader.anchors.topMargin + pageLoader.anchors.bottomMargin)
+                }
+                return announcing
+                    ? Math.max(Data.Settings.islandDockHeight, toastView.implicitHeight + 24)
+                    : Data.Settings.islandDockHeight
+            }
 
             screen: modelData
             color: "transparent"
@@ -113,7 +190,7 @@ Scope {
                 id: dockRegion
                 x: island.x - 8
                 y: island.y
-                width: island.width + 24
+                width: island.width + 8 + notificationBadge.width + 14
                 height: island.height
             }
 
@@ -124,8 +201,10 @@ Scope {
             }
 
             onSurfaceOpenChanged: {
-                if (surfaceOpen)
+                if (surfaceOpen) {
+                    hoverExpanded = false
                     focusScope.forceActiveFocus()
+                }
             }
 
             FocusScope {
@@ -134,7 +213,24 @@ Scope {
                 anchors.fill: parent
                 focus: islandWindow.surfaceOpen
 
+                function step(forward): void {
+                    const next = Window.activeFocusItem?.nextItemInFocusChain(forward)
+                    if (next?.activeFocusOnTab)
+                        next.forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason)
+                }
+
                 Keys.onEscapePressed: Data.Runtime.closeAll()
+                Keys.onPressed: event => {
+                    if (islandWindow.searchSurface)
+                        return
+                    if ([Qt.Key_Right, Qt.Key_Down].includes(event.key))
+                        step(true)
+                    else if ([Qt.Key_Left, Qt.Key_Up].includes(event.key))
+                        step(false)
+                    else
+                        return
+                    event.accepted = true
+                }
 
                 MouseArea {
                     anchors.fill: parent
@@ -156,17 +252,26 @@ Scope {
                     anchors.top: parent.top
                     anchors.topMargin: Data.Settings.islandMargin
                     anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.horizontalCenterOffset: islandWindow.hoverExpanded
+                        ? (rightGroup.implicitWidth - leftGroup.implicitWidth) / 2
+                        : 0
 
                     width: islandWindow.targetWidth
                     height: islandWindow.targetHeight
-                    radius: islandWindow.surfaceOpen
+                    radius: islandWindow.surfaceOpen || islandWindow.announcing
                         ? Data.Settings.popupRadius
                         : Data.Settings.islandDockRadius
                     clip: true
                     border.width: 1
                     border.color: Data.Settings.edge
-                    color: islandWindow.surfaceOpen ? Data.Settings.surfaceOpen : Data.Settings.surface
+                    color: islandWindow.surfaceOpen || islandWindow.announcing ? Data.Settings.surfaceOpen : Data.Settings.surface
 
+                    Behavior on anchors.horizontalCenterOffset {
+                        NumberAnimation {
+                            duration: Data.Settings.animMorph
+                            easing.type: Easing.OutCubic
+                        }
+                    }
                     Behavior on width {
                         NumberAnimation {
                             duration: Data.Settings.animMorph
@@ -194,9 +299,47 @@ Scope {
                         enabled: !islandWindow.surfaceOpen
                     }
 
-                    Item {
+                    MouseArea {
                         anchors.fill: parent
-                        enabled: !islandWindow.surfaceOpen
+                        enabled: islandWindow.announcing
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: mouse => {
+                            const notification = shell.toast
+                            const hasDefault = [...(notification?.actions ?? [])]
+                                .some(action => action.identifier === "default")
+                            if (mouse.button === Qt.RightButton)
+                                shell.dismissToasts()
+                            else if (hasDefault)
+                                Services.Notifications.invokeDefault(notification)
+                            else
+                                islandWindow.toggle("notifications")
+                        }
+                    }
+
+                    IslandComponents.ToastView {
+                        id: toastView
+
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 12
+                        width: 420 - 32
+                        notification: shell.toast
+                        extra: Services.Notifications.toasts.length - 1
+                        enabled: islandWindow.announcing
+                        opacity: enabled ? 1 : 0
+
+                        Behavior on opacity {
+                            NumberAnimation { duration: Data.Settings.animShort }
+                        }
+                    }
+
+                    Item {
+                        id: dock
+
+                        x: -island.x
+                        width: islandWindow.width
+                        height: Data.Settings.islandDockHeight
+                        enabled: !islandWindow.surfaceOpen && !islandWindow.announcing
                         opacity: enabled ? 1 : 0
 
                         Behavior on opacity {
@@ -204,9 +347,10 @@ Scope {
                         }
 
                         Row {
-                            id: dockRow
+                            id: core
 
-                            anchors.centerIn: parent
+                            x: Math.round((parent.width - width) / 2)
+                            anchors.verticalCenter: parent.verticalCenter
                             spacing: 12
 
                             IslandComponents.WorkspaceStrip {
@@ -248,7 +392,7 @@ Scope {
                                     anchors.fill: parent
                                     anchors.margins: -5
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: Data.Runtime.togglePage("calendar")
+                                    onClicked: islandWindow.toggle("calendar")
                                 }
                             }
 
@@ -267,163 +411,211 @@ Scope {
                                         if (mouse.button === Qt.RightButton)
                                             Services.Ai.stopVoice()
                                         else
-                                            Data.Runtime.activePage = "voice"
+                                            Data.Runtime.openPage("voice", islandWindow.modelData.name)
                                     }
                                 }
                             }
 
                             Row {
                                 anchors.verticalCenter: parent.verticalCenter
-                                visible: !islandWindow.dockExpanded
                                 spacing: 4
 
                                 IslandComponents.PillIcon {
                                     visible: Services.Pipewire.muted
                                     glyph: "volume_off"
+                                    label: "Output muted"
                                     selected: true
                                     accent: Data.Settings.warningColor
-                                    onTriggered: Data.Runtime.togglePage("mixer")
+                                    onTriggered: islandWindow.toggle("mixer")
                                 }
 
                                 IslandComponents.PillIcon {
                                     visible: !Services.Networking.connected
                                     glyph: "wifi_off"
+                                    label: "Offline"
                                     selected: true
                                     accent: Data.Settings.warningColor
-                                    onTriggered: Data.Runtime.togglePage("network")
+                                    onTriggered: islandWindow.toggle("network")
                                 }
 
                                 IslandComponents.PillIcon {
+                                    label: "Battery low"
                                     visible: Services.UPower.hasBattery && !Services.UPower.charging && Services.UPower.percentage < 20
                                     glyph: "battery"
                                     text: Math.round(Services.UPower.percentage) + "%"
                                     selected: true
                                     accent: Data.Settings.warningColor
-                                    onTriggered: Data.Runtime.togglePage("system")
+                                    onTriggered: islandWindow.toggle("system")
                                 }
 
                                 IslandComponents.PillIcon {
+                                    label: "Now playing"
                                     visible: Mpris.players.values.some(player => player.isPlaying)
                                     glyph: "music"
                                     selected: true
-                                    onTriggered: Data.Runtime.togglePage("media")
+                                    onTriggered: islandWindow.toggle("media")
                                 }
+                            }
+                        }
+
+                        Row {
+                            id: leftGroup
+
+                            anchors.right: core.left
+                            anchors.rightMargin: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 12
+                            enabled: islandWindow.hoverExpanded
+                            opacity: enabled ? 1 : 0
+
+                            Behavior on opacity {
+                                NumberAnimation { duration: Data.Settings.animShort }
                             }
 
                             Row {
                                 anchors.verticalCenter: parent.verticalCenter
-                                visible: islandWindow.dockExpanded
-                                spacing: 12
+                                spacing: 4
 
-                                DockDivider {}
-
-                                Row {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 4
-
-                                    IslandComponents.PillIcon {
-                                        glyph: "search"
-                                        onTriggered: Data.Runtime.togglePage("launcher")
-                                    }
-
-                                    IslandComponents.PillIcon {
-                                        glyph: "clipboard"
-                                        onTriggered: Data.Runtime.togglePage("clipboard")
-                                    }
-
-                                    IslandComponents.PillIcon {
-                                        glyph: "ai"
-                                        selected: Services.Ai.busy || Services.Ai.voice !== "off"
-                                        onTriggered: Data.Runtime.togglePage("ai")
-                                    }
-
-                                    IslandComponents.PillIcon {
-                                        glyph: "image"
-                                        onTriggered: Quickshell.execDetached([
-                                            "xdg-open",
-                                            Quickshell.env("HOME") + "/Pictures"
-                                        ])
-                                    }
+                                IslandComponents.PillIcon {
+                                    label: "System"
+                                    glyph: "monitor"
+                                    onTriggered: islandWindow.toggle("system")
                                 }
 
-                                DockDivider {}
+                                IslandComponents.PillIcon {
+                                    label: "Media"
+                                    glyph: "music"
+                                    onTriggered: islandWindow.toggle("media")
+                                }
+                            }
 
-                                Row {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 8
+                            DockDivider {}
 
-                                    IslandComponents.PillIcon {
-                                        glyph: Services.Weather.glyph
-                                        text: Services.Weather.temperature
-                                        onTriggered: Data.Runtime.togglePage("calendar")
-                                    }
+                            Row {
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 4
 
-                                    Bar.SysTray {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        visible: itemCount > 0
-                                    }
+                                IslandComponents.PillIcon {
+                                    label: "Search apps"
+                                    glyph: "search"
+                                    onTriggered: islandWindow.toggle("launcher")
                                 }
 
-                                DockDivider {}
-
-                                Row {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 4
-
-                                    IslandComponents.PillIcon {
-                                        glyph: Services.Networking.ethernetConnected ? "ethernet" : "wifi"
-                                        selected: Services.Networking.connected
-                                        onTriggered: Data.Runtime.togglePage("network")
-                                    }
-
-                                    IslandComponents.PillIcon {
-                                        glyph: "bluetooth"
-                                        selected: Services.Bluetooth.connected
-                                        onTriggered: Data.Runtime.togglePage("bluetooth")
-                                    }
-
-                                    IslandComponents.PillIcon {
-                                        visible: Services.UPower.hasBattery
-                                        glyph: "battery"
-                                        text: Math.round(Services.UPower.percentage) + "%"
-                                        selected: Services.UPower.charging
-                                        onTriggered: Data.Runtime.togglePage("system")
-                                    }
-
-                                    IslandComponents.PillIcon {
-                                        visible: Data.Settings.notificationsEnabled
-                                        glyph: "bell"
-                                        unread: Services.Notifications.count > 0
-                                        onTriggered: Data.Runtime.togglePage("notifications")
-                                    }
-
-                                    IslandComponents.PillIcon {
-                                        glyph: "mixer"
-                                        selected: Services.Pipewire.muted
-                                        onTriggered: Data.Runtime.togglePage("mixer")
-                                    }
+                                IslandComponents.PillIcon {
+                                    label: "Clipboard"
+                                    glyph: "clipboard"
+                                    onTriggered: islandWindow.toggle("clipboard")
                                 }
 
-                                DockDivider {}
+                                IslandComponents.PillIcon {
+                                    label: "Ask AI"
+                                    glyph: "ai"
+                                    selected: Services.Ai.busy || Services.Ai.voice !== "off"
+                                    onTriggered: islandWindow.toggle("ai")
+                                }
 
-                                Row {
+                                IslandComponents.PillIcon {
+                                    label: "Pictures folder"
+                                    glyph: "image"
+                                    onTriggered: Quickshell.execDetached([
+                                        "xdg-open",
+                                        Quickshell.env("HOME") + "/Pictures"
+                                    ])
+                                }
+                            }
+
+                            DockDivider {}
+                        }
+
+                        Row {
+                            id: rightGroup
+
+                            anchors.left: core.right
+                            anchors.leftMargin: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 12
+                            enabled: islandWindow.hoverExpanded
+                            opacity: enabled ? 1 : 0
+
+                            Behavior on opacity {
+                                NumberAnimation { duration: Data.Settings.animShort }
+                            }
+
+                            DockDivider {}
+
+                            Row {
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 4
+
+                                IslandComponents.PillIcon {
+                                    label: "Weather and calendar"
+                                    glyph: Services.Weather.glyph
+                                    text: Services.Weather.temperature
+                                    onTriggered: islandWindow.toggle("calendar")
+                                }
+
+                                Bar.SysTray {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 4
+                                    visible: itemCount > 0
+                                    onHoveredItemChanged: Data.Runtime.hintItem = hoveredItem
+                                }
+                            }
 
-                                    IslandComponents.PillIcon {
-                                        glyph: "monitor"
-                                        onTriggered: Data.Runtime.togglePage("system")
-                                    }
+                            DockDivider {}
 
-                                    IslandComponents.PillIcon {
-                                        glyph: "music"
-                                        onTriggered: Data.Runtime.togglePage("media")
-                                    }
+                            Row {
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 4
 
-                                    IslandComponents.PillIcon {
-                                        glyph: "power"
-                                        onTriggered: Data.Runtime.togglePage("power")
-                                    }
+                                IslandComponents.PillIcon {
+                                    label: "Network"
+                                    glyph: Services.Networking.ethernetConnected ? "ethernet" : "wifi"
+                                    selected: Services.Networking.connected
+                                    onTriggered: islandWindow.toggle("network")
+                                }
+
+                                IslandComponents.PillIcon {
+                                    label: "Bluetooth"
+                                    glyph: "bluetooth"
+                                    selected: Services.Bluetooth.connected
+                                    onTriggered: islandWindow.toggle("bluetooth")
+                                }
+
+                                IslandComponents.PillIcon {
+                                    label: "Battery"
+                                    visible: Services.UPower.hasBattery
+                                    glyph: "battery"
+                                    text: Math.round(Services.UPower.percentage) + "%"
+                                    selected: Services.UPower.charging
+                                    onTriggered: islandWindow.toggle("system")
+                                }
+
+                                IslandComponents.PillIcon {
+                                    label: "Notifications"
+                                    visible: Data.Settings.notificationsEnabled
+                                    glyph: "bell"
+                                    unread: Services.Notifications.count > 0
+                                    onTriggered: islandWindow.toggle("notifications")
+                                }
+
+                                IslandComponents.PillIcon {
+                                    label: "Mixer"
+                                    glyph: "mixer"
+                                    selected: Services.Pipewire.muted
+                                    onTriggered: islandWindow.toggle("mixer")
+                                }
+                            }
+
+                            DockDivider {}
+
+                            Row {
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 4
+
+                                IslandComponents.PillIcon {
+                                    label: "Power"
+                                    glyph: "power"
+                                    onTriggered: islandWindow.toggle("power")
                                 }
                             }
                         }
@@ -472,7 +664,7 @@ Scope {
                             Item { Layout.fillWidth: true }
 
                             Text {
-                                visible: Data.Runtime.activePage === "system"
+                                visible: Data.Runtime.lastPage === "system"
                                 text: "UP " + Services.SystemInfo.uptime.toUpperCase()
                                 color: Data.Settings.fgDim
                                 font.family: "monospace"
@@ -480,9 +672,13 @@ Scope {
                             }
 
                             Rectangle {
-                                Layout.preferredWidth: 22
-                                Layout.preferredHeight: 22
+                                Layout.preferredWidth: 28
+                                Layout.preferredHeight: 28
                                 radius: 5
+
+                                Accessible.role: Accessible.Button
+                                Accessible.name: "Close"
+
                                 color: closeMouse.containsMouse
                                     ? Data.Settings.hoverBg
                                     : "transparent"
@@ -518,6 +714,8 @@ Scope {
                         }
 
                         Loader {
+                            id: pageLoader
+
                             anchors.fill: parent
                             anchors.topMargin: islandWindow.searchSurface ? 11 : 50
                             anchors.leftMargin: 14
@@ -525,12 +723,45 @@ Scope {
                             anchors.bottomMargin: 12
                             active: islandWindow.surfaceOpen
                             sourceComponent: islandWindow.page.component
+                            onLoaded: {
+                                if (["system", "voice"].includes(Data.Runtime.lastPage))
+                                    focusScope.forceActiveFocus()
+                            }
                         }
+                    }
+                }
+
+                Rectangle {
+                    id: hint
+
+                    visible: islandWindow.hintItem !== null
+                    x: islandWindow.hintItem
+                        ? Math.round(islandWindow.hintItem.mapToItem(focusScope, islandWindow.hintItem.width / 2, 0).x - width / 2)
+                        : 0
+                    y: Data.Settings.islandMargin + Data.Settings.islandDockHeight + 6
+                    width: hintText.implicitWidth + 16
+                    height: 24
+                    radius: 7
+                    color: Data.Settings.bgColor
+                    border.width: 1
+                    border.color: Data.Settings.borderNormal
+
+                    Text {
+                        id: hintText
+                        anchors.centerIn: parent
+                        text: islandWindow.hintItem?.label ?? ""
+                        textFormat: Text.PlainText
+                        color: Data.Settings.fgColor
+                        font.family: "monospace"
+                        font.pixelSize: Data.Settings.fontXs
                     }
                 }
 
                 Item {
                     id: notificationBadge
+
+                    Accessible.role: Accessible.Button
+                    Accessible.name: count + " notifications"
 
                     readonly property int count: Data.Settings.notificationsEnabled
                         ? Services.Notifications.count
@@ -624,7 +855,8 @@ Scope {
                             running: notificationBadge.critical
                                 && notificationBadge.alert
                                 && !islandWindow.surfaceOpen
-                            loops: Animation.Infinite
+                                && !Data.Settings.reducedMotion
+                            loops: 3
                             alwaysRunToEnd: true
 
                             NumberAnimation {
@@ -651,7 +883,7 @@ Scope {
                             && notificationBadge.alert
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: Data.Runtime.togglePage("notifications")
+                        onClicked: islandWindow.toggle("notifications")
                     }
                 }
             }
